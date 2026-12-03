@@ -1,7 +1,19 @@
 import horizonTech from "../../public/images/projects/horizontech.jpg";
-import chatGpt from "../../public/images/projects/chatGpt.jpg";
-import justKidding from "../../public/images/projects/justKidding.jpg";
+import khelnaJaam from "../../public/images/projects/KhelnaJaam.png";
+import patro from "../../public/images/projects/Patro_ Your Dates, Your Culture.png";
+import tuno from "../../public/images/projects/Tuno Guitar Tuner App Banner.png";
+import shadowSwap from "../../public/images/projects/Shadow Swap_ Journey Begins.png";
+import vertexTreks from "../../public/images/projects/vertex-treks.png";
+import portfolio from "../../public/images/projects/personal portfolio.png";
 import profile from "../../public/images/profile/developer.png";
+
+// Optional per-project access: testingAccess: { enabled: true,
+// ...codeSathiTestingCommunity, playStoreOptInUrl }. Public apps may use
+// playStoreUrl instead. Add only confirmed per-app opt-in URLs.
+export const codeSathiTestingCommunity = {
+  groupName: "Code Sathi",
+  groupJoinUrl: "https://groups.google.com/g/code-sathi",
+};
 
 export const work = [
   {
@@ -21,40 +33,14 @@ export const work = [
     process: "We created a structured visual system with clear moments of emphasis, confident typography, and a modular content rhythm.",
     outcome: "A sharper digital presence that gives the business a more memorable point of view.",
   },
-  {
-    slug: "chatgpt-experiment",
-    title: "ChatGPT Experiment",
-    discipline: "Applications",
-    year: "2023",
-    type: "Interactive prototype",
-    description: "An exploratory interface for navigating conversational AI with a lightweight, approachable interaction model.",
-    role: "Design and front-end development",
-    image: chatGpt,
-    gallery: [chatGpt],
-    externalUrl: "https://kshitijadhikaree.github.io/chatGpt/",
-    tools: ["React", "JavaScript", "CSS"],
-    status: "published",
-    challenge: "Make a complex new interaction feel approachable inside a small browser-based experiment.",
-    process: "The work focused on hierarchy, response states, and reducing friction between a prompt and its result.",
-    outcome: "A compact prototype that makes the interaction feel immediate and human.",
-  },
-  {
-    slug: "just-kidding",
-    title: "Just Kidding",
-    discipline: "Applications",
-    year: "2023",
-    type: "Web experiment",
-    description: "A playful browser experience that turns a random joke into a small audio performance.",
-    role: "Concept and development",
-    image: justKidding,
-    gallery: [justKidding],
-    externalUrl: "https://kshitijadhikaree.github.io/Just-kidding/",
-    tools: ["HTML", "CSS", "JavaScript", "Web Speech API"],
-    status: "published",
-    challenge: "Give a simple API-driven idea enough personality to feel like an experience rather than a utility.",
-    process: "The visual language stays intentionally light, allowing the interaction and audio response to carry the delight.",
-    outcome: "A small, memorable experiment built around one clear moment of surprise.",
-  },
+  ...[
+    { slug: "khelna-jaam", title: "KhelnaJaam", category: "apps", type: "App", image: khelnaJaam, icon: "/images/projects/khelna-jaam-icon.png", externalUrl: "https://khelnajaam.com", description: "Find nearby sports venues, book a place to play, and bring players together. KhelnaJaam makes it easier to discover your next match." },
+    { slug: "patro", title: "Patro", category: "apps", type: "App", image: patro, icon: "/images/projects/patro-icon.png", playStoreOptInUrl: "https://play.google.com/apps/testing/com.neppatro.myapp", description: "Keep Nepali and Gregorian dates together in one calendar. Patro brings date conversion and festival information into a simple, everyday view." },
+    { slug: "tuno", title: "Tuno", category: "apps", type: "App", image: tuno, icon: "/images/projects/tuno-icon.png", playStoreOptInUrl: "https://play.google.com/apps/testing/com.kshitij121.guitartuner", description: "Tune your guitar in real time with a clear, simple interface that works offline." },
+    { slug: "shadow-swap", title: "Shadow Swap", category: "games", type: "Game", image: shadowSwap, description: "Shadow Swap: Journey Begins." },
+    { slug: "vertex-treks", title: "Vertex Treks", category: "websites", type: "Website", image: vertexTreks, description: "A digital experience for Vertex Treks." },
+    { slug: "personal-portfolio", title: "Personal Portfolio", category: "websites", type: "Website", image: portfolio, description: "A personal portfolio showcasing creative work." },
+  ].map(project => ({ ...project, discipline: "Applications", gallery: [project.image], tools: [], status: "published", ...(project.category !== "websites" ? { testingAccess: { enabled: true, ...codeSathiTestingCommunity, ...(project.playStoreOptInUrl ? { playStoreOptInUrl: project.playStoreOptInUrl } : {}), ...(project.slug === "khelna-jaam" ? { playStoreComingSoon: true } : {}) } } : {}) })),
   {
     slug: "through-the-lens",
     title: "Through the lens",

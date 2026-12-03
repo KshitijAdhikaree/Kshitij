@@ -1,0 +1,26 @@
+
+> portfolio@0.1.0 dev
+> next dev
+
+ ⚠ Port 3000 is in use by process 21164, using available port 3001 instead.
+   ▲ Next.js 15.5.14
+   - Local:        http://localhost:3001
+   - Network:      http://192.168.137.1:3001
+
+ ✓ Starting...
+ ✓ Ready in 1998ms
+Browserslist: browsers data (caniuse-lite) is 8 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ○ Compiling / ...
+ ✓ Compiled / in 1964ms (746 modules)
+ ✓ Compiled in 331ms (746 modules)
+ GET / 200 in 3217ms
+ GET / 200 in 311ms
+ ✓ Compiled /photography in 322ms (752 modules)
+ ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+ GET / 200 in 333ms
+ ✓ Compiled /applications in 220ms (756 modules)
+ ○ Compiling /videography ...
+ ✓ Compiled /videography in 530ms (762 modules)
+ ✓ Compiled /about in 262ms (766 modules)

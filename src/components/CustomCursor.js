@@ -16,31 +16,16 @@ export default function CustomCursor() {
     let mouseY = window.innerHeight / 2;
     let ringX = mouseX;
     let ringY = mouseY;
-    let dotX = mouseX;
-    let dotY = mouseY;
     let magneticTarget = null;
 
     const render = () => {
-      let targetX = mouseX;
-      let targetY = mouseY;
-
-      if (magneticTarget?.isConnected) {
-        const rect = magneticTarget.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        const strength = 0.28;
-        targetX += (centerX - targetX) * strength;
-        targetY += (centerY - targetY) * strength;
-      } else {
+      if (magneticTarget && !magneticTarget.isConnected) {
         magneticTarget = null;
         document.body.classList.remove("cursor-is-magnetic");
       }
 
-      dotX += (targetX - dotX) * 0.28;
-      dotY += (targetY - dotY) * 0.28;
-      ringX += (targetX - ringX) * 0.16;
-      ringY += (targetY - ringY) * 0.16;
-      dot.style.transform = "translate3d(" + dotX + "px, " + dotY + "px, 0)";
+      ringX += (mouseX - ringX) * 0.4;
+      ringY += (mouseY - ringY) * 0.4;
       ring.style.transform = "translate3d(" + ringX + "px, " + ringY + "px, 0)";
       frame = requestAnimationFrame(render);
     };
@@ -48,6 +33,7 @@ export default function CustomCursor() {
     const move = (event) => {
       mouseX = event.clientX;
       mouseY = event.clientY;
+      dot.style.transform = "translate3d(" + mouseX + "px, " + mouseY + "px, 0)";
       magneticTarget = isInteractive(event.target);
       document.body.classList.toggle("cursor-is-magnetic", Boolean(magneticTarget));
     };
