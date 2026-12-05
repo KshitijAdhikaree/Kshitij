@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2020"
+  },
+  "include": ["src/data/work.js", "src/data/photography.js", "src/data/videography.js", "src/data/types.js", "node_modules/next/image-types/global.d.ts"]
+}

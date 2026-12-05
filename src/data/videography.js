@@ -3,8 +3,10 @@ export const videoChannel = {
   href: "https://www.youtube.com/@kshitizadhikaree",
 };
 
+/** @type {import("./types").Video[]} */
 export const longFormVideos = [{ videoId: "3UHI12eICT4" }];
 
+/** @type {import("./types").Video[]} */
 export const shortVideos = [
   { videoId: "o1t6FB4AuD4" },
   { videoId: "AuqSo37rq8M" },

@@ -4,7 +4,26 @@ import Image from "next/image";
 import Link from "next/link";
 import { photoGallery } from "@/data/photography";
 
-const galleryOrder = ["09", "11", "01", "13", "03", "12", "05", "14", "02", "10", "08", "04", "06", "07"].map(id => photoGallery.find(photo => photo.id === id)).filter(Boolean);
+const galleryOrder = [
+  "09",
+  "11",
+  "01",
+  "13",
+  "03",
+  "12",
+  "05",
+  "14",
+  "02",
+  "10",
+  "08",
+  "04",
+  "06",
+  "07",
+].map((id) => {
+  const photo = photoGallery.find((item) => item.id === id);
+  if (!photo) throw new Error(`Unknown gallery photo: ${id}`);
+  return photo;
+});
 
 export default function ReferenceGallery() {
   const [selected, setSelected] = useState(null);
@@ -18,7 +37,10 @@ export default function ReferenceGallery() {
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
     observer?.observe(gallery);
     window.addEventListener("resize", update);
-    return () => { observer?.disconnect(); window.removeEventListener("resize", update); };
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", update);
+    };
   }, []);
   const rows = [];
   const gap = 12;
@@ -36,13 +58,111 @@ export default function ReferenceGallery() {
       const height = (galleryWidth - gap * (count - 1)) / ratio;
       if ((count < 2 && remaining > 1) || remaining - count === 1) continue;
       const score = Math.abs(height - target);
-      if (score < bestScore) { bestScore = score; bestCount = count; }
+      if (score < bestScore) {
+        bestScore = score;
+        bestCount = count;
+      }
     }
-    rows.push(galleryOrder.slice(start, start + bestCount).map((photo, offset) => ({ photo, index: start + offset })));
+    rows.push(
+      galleryOrder
+        .slice(start, start + bestCount)
+        .map((photo, offset) => ({ photo, index: start + offset })),
+    );
     start += bestCount;
   }
   const close = useCallback(() => setSelected(null), []);
-  const frame = (photo, index) => <figure className="gallery-ref-frame" key={photo.id}><button onClick={() => setSelected(photo)} aria-label={`Open ${photo.title} in fullscreen viewer`}><Image src={photo.image} alt={photo.title} priority={index === 0} sizes="(max-width:600px) 50vw, (max-width:900px) 33vw, 25vw" /><span className="gallery-ref-expand" aria-hidden="true">⤢</span></button></figure>;
-  return <><Head><title>Photography — Kshitij Adhikaree</title><meta name="description" content="Photography and visual studies by Kshitij Adhikaree."/></Head><div className="gallery-ref-page"><Link className="detail-ref-back" href="/visuals">← Back to Visuals</Link><header className="gallery-ref-header"><div><p className="home-ref-eyebrow">VISUAL ARCHIVE · FULL COLLECTION</p><h1>Photography</h1><p>Explore the complete photography collection. Select any frame to view it larger.</p></div><span>{String(photoGallery.length).padStart(2,"0")} PHOTOGRAPHS · FULL COLLECTION</span></header><section className="gallery-ref-grid" ref={galleryRef} aria-label="Photography gallery collection">{rows.map((row, rowIndex) => <div className="gallery-ref-row" key={rowIndex}>{row.map(({photo, index}) => <div className="gallery-ref-item" style={{ flex: `${photo.image.width / photo.image.height} 1 0` }} key={photo.id}>{frame(photo, index)}</div>)}</div>)}</section><section className="gallery-ref-closing"><div><p className="home-ref-eyebrow">PHOTOGRAPHY &amp; COLLABORATION</p><h2>Looking for photography or visual stories?</h2></div><div><Link href="/visuals" className="about-ref-outline">← Visuals &amp; Film</Link><button className="ui-button" onClick={() => window.dispatchEvent(new Event("portfolio:contact"))}>Inquire for shoots</button></div></section></div>{selected && <PhotoViewer image={selected.image} title={selected.title} onClose={close} onPrevious={() => setSelected(galleryOrder[(galleryOrder.indexOf(selected) + galleryOrder.length - 1) % galleryOrder.length])} onNext={() => setSelected(galleryOrder[(galleryOrder.indexOf(selected) + 1) % galleryOrder.length])} />}</>;
+  const frame = (photo, index) => (
+    <figure className="gallery-ref-frame" key={photo.id}>
+      <button
+        onClick={() => setSelected(photo)}
+        aria-label={`Open ${photo.alt} in fullscreen viewer`}
+      >
+        <Image
+          src={photo.image}
+          alt={photo.alt}
+          priority={index === 0}
+          sizes="(max-width:600px) 50vw, (max-width:900px) 33vw, 25vw"
+        />
+        <span className="gallery-ref-expand" aria-hidden="true">
+          ⤢
+        </span>
+      </button>
+    </figure>
+  );
+  return (
+    <>
+      <Head>
+        <title>Photography — Kshitij Adhikaree</title>
+        <meta name="description" content="Photography and visual studies by Kshitij Adhikaree." />
+      </Head>
+      <div className="gallery-ref-page">
+        <Link className="detail-ref-back" href="/visuals">
+          ← Back to Visuals
+        </Link>
+        <header className="gallery-ref-header">
+          <div>
+            <p className="home-ref-eyebrow">VISUAL ARCHIVE · FULL COLLECTION</p>
+            <h1>Photography</h1>
+            <p>Explore the complete photography collection. Select any frame to view it larger.</p>
+          </div>
+          <span>{String(photoGallery.length).padStart(2, "0")} PHOTOGRAPHS · FULL COLLECTION</span>
+        </header>
+        <section
+          className="gallery-ref-grid"
+          ref={galleryRef}
+          aria-label="Photography gallery collection"
+        >
+          {rows.map((row, rowIndex) => (
+            <div className="gallery-ref-row" key={rowIndex}>
+              {row.map(({ photo, index }) => (
+                <div
+                  className="gallery-ref-item"
+                  style={{ flex: `${photo.image.width / photo.image.height} 1 0` }}
+                  key={photo.id}
+                >
+                  {frame(photo, index)}
+                </div>
+              ))}
+            </div>
+          ))}
+        </section>
+        <section className="gallery-ref-closing">
+          <div>
+            <p className="home-ref-eyebrow">PHOTOGRAPHY &amp; COLLABORATION</p>
+            <h2>Looking for photography or visual stories?</h2>
+          </div>
+          <div>
+            <Link href="/visuals" className="about-ref-outline">
+              ← Visuals &amp; Film
+            </Link>
+            <button
+              className="ui-button"
+              onClick={() => window.dispatchEvent(new Event("portfolio:contact"))}
+            >
+              Inquire for shoots
+            </button>
+          </div>
+        </section>
+      </div>
+      {selected && (
+        <PhotoViewer
+          image={selected.image}
+          title={selected.title}
+          alt={selected.alt}
+          onClose={close}
+          onPrevious={() =>
+            setSelected(
+              galleryOrder[
+                (galleryOrder.indexOf(selected) + galleryOrder.length - 1) % galleryOrder.length
+              ],
+            )
+          }
+          onNext={() =>
+            setSelected(galleryOrder[(galleryOrder.indexOf(selected) + 1) % galleryOrder.length])
+          }
+        />
+      )}
+    </>
+  );
 }
 import PhotoViewer from "@/components/PhotoViewer";

@@ -15,6 +15,7 @@ export const codeSathiTestingCommunity = {
   groupJoinUrl: "https://groups.google.com/g/code-sathi",
 };
 
+/** @type {import("./types").Project[]} */
 export const work = [
   {
     slug: "horizon-tech-global",
@@ -78,4 +79,5 @@ export const work = [
 
 
 
+/** @param {string} slug */
 export const getWorkBySlug = (slug) => work.find((item) => item.slug === slug);

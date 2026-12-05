@@ -1,5 +1,5 @@
 import React from "react";
 
 export default function Layout({ children, className = "" }) {
-  return <main className={`page-shell ${className}`}>{children}</main>;
+  return <div className={`page-shell ${className}`}>{children}</div>;
 }

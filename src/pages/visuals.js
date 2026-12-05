@@ -1,1 +1,1 @@
-export { VisualsPage as default } from "@/components/PortfolioPages";
+export { default } from "@/components/ReferenceVisuals";
