@@ -37,7 +37,7 @@ export default function ReferenceHome() {
   return (
     <>
       <Head>
-        <title>Kshitij Adhikaree — Creative developer + visual storyteller</title>
+        <title>Home</title>
         <meta name="description" content={siteContent.identity.intro} />
       </Head>
       <section className="home-ref-hero" aria-label="Featured photography">

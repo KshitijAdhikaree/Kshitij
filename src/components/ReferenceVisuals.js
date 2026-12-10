@@ -63,7 +63,7 @@ export default function ReferenceVisuals({ initialFilter = "all", fullGallery = 
   return (
     <>
       <Head>
-        <title>Visuals — Kshitij Adhikaree</title>
+        <title>Visuals</title>
         <meta
           name="description"
           content="Photography and moving-image work by Kshitij Adhikaree."

@@ -92,7 +92,7 @@ export default function ReferenceGallery() {
   return (
     <>
       <Head>
-        <title>Photography — Kshitij Adhikaree</title>
+        <title>Photography</title>
         <meta name="description" content="Photography and visual studies by Kshitij Adhikaree." />
       </Head>
       <div className="gallery-ref-page">
