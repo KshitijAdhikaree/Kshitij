@@ -6,7 +6,6 @@ import { useRouter } from "next/router";
 import { useTheme } from "@/components/ThemeContext";
 import { siteContent } from "@/data/siteContent";
 import { work } from "@/data/work";
-import { photoGallery } from "@/data/photography";
 import PortfolioNav from "@/components/PortfolioNav";
 
 export function Dialog({
@@ -140,11 +139,6 @@ export function PortfolioShell({ children }) {
         description: item.description,
         href: `/work/${item.slug}`,
       })),
-    ...photoGallery.map((photo) => ({
-      title: photo.title,
-      description: photo.caption,
-      href: "/photography",
-    })),
   ];
   const results = entries.filter((entry) =>
     `${entry.title} ${entry.description || ""}`
@@ -192,7 +186,7 @@ export function PortfolioShell({ children }) {
         <Dialog title="Search the portfolio" onClose={close}>
           <input
             className="ui-search"
-            placeholder="Search projects, photos, and pages"
+            placeholder="Search projects and pages"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             aria-label="Search portfolio"

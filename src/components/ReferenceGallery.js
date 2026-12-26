@@ -105,7 +105,17 @@ export default function ReferenceGallery() {
             <h1>Photography</h1>
             <p>Explore the complete photography collection. Select any frame to view it larger.</p>
           </div>
-          <span>{String(photoGallery.length).padStart(2, "0")} PHOTOGRAPHS · FULL COLLECTION</span>
+          <div className="gallery-ref-meta">
+            <span>{String(photoGallery.length).padStart(2, "0")} PHOTOGRAPHS · FULL COLLECTION</span>
+            <a
+              className="home-ref-link"
+              href="https://www.instagram.com/life.on.the.horizon/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Instagram @life.on.the.horizon ↗
+            </a>
+          </div>
         </header>
         <section
           className="gallery-ref-grid"

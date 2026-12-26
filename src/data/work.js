@@ -5,6 +5,7 @@ import tuno from "../../public/images/projects/Tuno Guitar Tuner App Banner.png"
 import shadowSwap from "../../public/images/projects/Shadow Swap_ Journey Begins.png";
 import vertexTreks from "../../public/images/projects/vertex-treks.png";
 import composia from "../../public/images/projects/composia.png";
+import teamUp from "../../public/images/projects/teamup.png";
 import profile from "../../public/images/profile/developer.png";
 
 // Optional per-project access: testingAccess: { enabled: true,
@@ -26,6 +27,7 @@ export const work = [
     description: "A confident digital home for a technology partner working across development, design, SEO, and growth.",
     role: "Strategy, design direction, and development",
     image: horizonTech,
+    icon: "/images/projects/horizontech-icon.png",
     gallery: [horizonTech],
     externalUrl: "https://horizon-tech-olive.vercel.app/",
     tools: ["Next.js", "React", "Tailwind CSS", "Framer Motion"],
@@ -39,8 +41,19 @@ export const work = [
     { slug: "patro", title: "Patro", testingEnabled: true, categories: ["apps"], type: "App", image: patro, icon: "/images/projects/patro-icon.png", playStoreOptInUrl: "https://play.google.com/apps/testing/com.neppatro.myapp", description: "Keep Nepali and Gregorian dates together in one calendar. Patro brings date conversion and festival information into a simple, everyday view." },
     { slug: "tuno", title: "Tuno", testingEnabled: true, categories: ["apps"], type: "App", image: tuno, icon: "/images/projects/tuno-icon.png", playStoreOptInUrl: "https://play.google.com/apps/testing/com.kshitij121.guitartuner", description: "Tune your guitar in real time with a clear, simple interface that works offline." },
     { slug: "shadow-swap", title: "Shadow Swap", testingEnabled: true, categories: ["games"], type: "Game", image: shadowSwap, description: "Shadow Swap: Journey Begins." },
-    { slug: "vertex-treks", title: "Vertex Treks", categories: ["websites"], type: "Website", image: vertexTreks, description: "A digital experience for Vertex Treks." },
+    { slug: "vertex-treks", title: "Vertex Treks", categories: ["websites"], type: "Website", image: vertexTreks, icon: "/images/projects/vertex-treks-icon.png", description: "A digital experience for Vertex Treks." },
     { slug: "composia", title: "Composia", testingEnabled: true, categories: ["apps"], type: "App", image: composia, icon: "/images/projects/composia-icon.png", playStoreOptInUrl: "https://play.google.com/store/apps/details?id=com.kshitij121.composia", description: "Practice framing photos and videos, explore cinematography, and learn how to edit your shots." },
+    {
+      slug: "teamup",
+      title: "TeamUp",
+      testingEnabled: true,
+      playStoreOptInUrl: "https://play.google.com/store/apps/details?id=com.teamUp.teamManagementApp",
+      categories: ["apps"],
+      type: "App",
+      image: teamUp,
+      icon: "/images/projects/teamup-icon.png",
+      description: "TeamUp is a simple sports team organizer that helps you manage players, create random or balanced teams, and design custom lineups. Save, replay, and share your teams across multiple sports. Everything works offline, with no account required.",
+    },
   ].map(project => ({ ...project, discipline: "Applications", gallery: [project.image], tools: [], status: "published", ...(project.testingEnabled ? { testingAccess: { enabled: true, ...codeSathiTestingCommunity, ...(project.playStoreOptInUrl ? { playStoreOptInUrl: project.playStoreOptInUrl } : {}), ...(project.slug === "khelna-jaam" ? { playStoreComingSoon: true } : {}) } } : {}) })),
   {
     slug: "through-the-lens",

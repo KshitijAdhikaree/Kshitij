@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FiMaximize, FiMinimize, FiPause, FiPlay, FiVolume2, FiVolumeX } from "react-icons/fi";
 import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,7 +15,195 @@ const slides = photoGallery.filter(
 );
 const featured = work.find((item) => item.slug === "tuno");
 
+function useFullscreenSlideshow() {
+  const heroRef = useRef(null);
+  const toggleRef = useRef(null);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  function measureCrop(hero) {
+    const rect = hero.getBoundingClientRect();
+    const { innerWidth: width, innerHeight: height } = window;
+    // Start the contained image at the size and center of the original cover crop.
+    // Both photos can be visible during a slideshow crossfade.
+    hero.style.setProperty("--start-x", `${rect.left + (rect.width - width) / 2}px`);
+    hero.style.setProperty("--start-y", `${rect.top + (rect.height - height) / 2}px`);
+    hero.querySelectorAll(".home-ref-slide").forEach((image, index) => {
+      const photo = slides[index].image;
+      const cover = Math.max(rect.width / photo.width, rect.height / photo.height);
+      const fit = Math.min(width / photo.width, height / photo.height);
+      image.style.setProperty("--start-scale", String(cover / fit));
+    });
+  }
+
+  const returnToPage = useCallback(() => {
+    const hero = heroRef.current;
+    if (!hero || hero.dataset.exiting) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setFullscreen(false);
+      return;
+    }
+
+    // Measure the current page crop before paint, including any rotation or resize.
+    hero.dataset.exiting = "true";
+    hero.classList.remove("is-fullscreen");
+    measureCrop(hero);
+    hero.classList.add("is-fullscreen");
+    const slide = hero.querySelector(".home-ref-slide.is-active");
+    const motion = slide.getAnimations().find(a => a.animationName === "fullscreen-photo-enter");
+    const finish = () => {
+      if (hero.dataset.exiting) setFullscreen(false);
+    };
+    if (motion) motion.finished.then(finish, finish);
+    else finish();
+  }, []);
+
+  const exit = useCallback(() => {
+    if (document.fullscreenElement === heroRef.current) {
+      document.exitFullscreen().catch(returnToPage);
+    } else {
+      returnToPage();
+    }
+  }, [returnToPage]);
+
+  function enter() {
+    const hero = heroRef.current;
+    measureCrop(hero);
+    setFullscreen(true);
+    // Keep the viewport-filling layout if native fullscreen is unavailable.
+    if (document.fullscreenEnabled) {
+      hero.requestFullscreen().catch(() => {});
+    }
+  }
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const hero = heroRef.current;
+    const button = toggleRef.current;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    button.focus({ preventScroll: true });
+    let timer;
+    function reveal() {
+      delete hero.dataset.idle;
+      clearTimeout(timer);
+      timer = setTimeout(() => { hero.dataset.idle = "true"; }, 3000);
+    }
+    function handleKey(event) {
+      reveal();
+      if (event.key === "Escape") exit();
+      if (event.key === "Tab") {
+        const first = hero.querySelector(".home-ref-play-toggle");
+        if (document.activeElement === (event.shiftKey ? first : button)) {
+          event.preventDefault();
+          (event.shiftKey ? button : first).focus();
+        }
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }
+    function syncFullscreen() {
+      if (document.fullscreenElement !== hero) returnToPage();
+    }
+    reveal();
+    hero.addEventListener("pointermove", reveal);
+    hero.addEventListener("pointerdown", reveal);
+    document.addEventListener("keydown", handleKey);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => {
+      clearTimeout(timer);
+      delete hero.dataset.idle;
+      if (hero.dataset.exiting && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        hero.querySelector(".home-ref-hero-inner").animate(
+          [{ opacity: 0 }, { opacity: 1 }],
+          { duration: 180, easing: "ease-out" },
+        );
+      }
+      delete hero.dataset.exiting;
+      hero.removeEventListener("pointermove", reveal);
+      hero.removeEventListener("pointerdown", reveal);
+      document.removeEventListener("keydown", handleKey);
+      document.removeEventListener("fullscreenchange", syncFullscreen);
+      document.body.style.overflow = overflow;
+      button.focus({ preventScroll: true });
+    };
+  }, [fullscreen, exit, returnToPage]);
+
+  return { heroRef, toggleRef, fullscreen, toggle: fullscreen ? exit : enter };
+}
+
+function HomepageMusic() {
+  const audioRef = useRef(null);
+  const buttonRef = useRef(null);
+  const [muted, setMuted] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    audio.volume = 0.15;
+    let active = true;
+
+    function retry(event) {
+      if (buttonRef.current?.contains(event.target) || audio.muted) return;
+      if (audio.paused) start();
+    }
+
+    function stopListening() {
+      window.removeEventListener("click", retry);
+      window.removeEventListener("keydown", retry);
+    }
+
+    function start() {
+      audio.play().catch((error) => {
+        if (!active || error.name === "AbortError") return;
+        setBlocked(true);
+        if (error.name === "NotAllowedError") {
+          window.addEventListener("click", retry);
+          window.addEventListener("keydown", retry);
+        }
+      });
+    }
+
+    audio.addEventListener("playing", stopListening);
+    start();
+    return () => {
+      active = false;
+      stopListening();
+      audio.removeEventListener("playing", stopListening);
+      audio.pause();
+    };
+  }, []);
+
+  function toggleSound() {
+    const audio = audioRef.current;
+    audio.muted = !muted && !blocked;
+    setMuted(audio.muted);
+    if (!audio.muted && audio.paused) {
+      audio.play().catch(() => setBlocked(true));
+    }
+  }
+
+  const label = muted ? "Unmute music" : blocked ? "Play music" : "Mute music";
+  return (
+    <>
+      <audio ref={audioRef} src="/audio/calima-full-moon.mp3" loop onPlaying={() => setBlocked(false)} />
+      <button
+        ref={buttonRef}
+        type="button"
+        className="home-ref-play-toggle"
+        aria-label={label}
+        title={label}
+        onClick={toggleSound}
+      >
+        {muted || blocked ? <FiVolumeX aria-hidden="true" /> : <FiVolume2 aria-hidden="true" />}
+      </button>
+    </>
+  );
+}
+
 export default function ReferenceHome() {
+  const { heroRef, toggleRef, fullscreen, toggle } = useFullscreenSlideshow();
   const [slide, setSlide] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [tab, setTab] = useState("photos");
@@ -40,20 +229,48 @@ export default function ReferenceHome() {
         <title>Home</title>
         <meta name="description" content={siteContent.identity.intro} />
       </Head>
-      <section className="home-ref-hero" aria-label="Featured photography">
-        {slides.map((item, index) => (
-          <Image
-            key={item.id}
-            src={item.image}
-            alt={index === slide ? item.alt : ""}
-            fill
-            priority={index === 0}
-            sizes="100vw"
-            className={`home-ref-slide ${index === slide ? "is-active" : ""}`}
-          />
-        ))}
+      <section
+        ref={heroRef}
+        className={fullscreen ? "home-ref-hero is-fullscreen" : "home-ref-hero"}
+        role={fullscreen ? "dialog" : undefined}
+        aria-modal={fullscreen || undefined}
+        aria-label="Featured photography"
+      >
+        {fullscreen && (
+          <div className="home-ref-backdrop" aria-hidden="true">
+            {slides.map((item, index) => (
+              <div
+                key={item.id}
+                className={`home-ref-color-wash ${index === slide ? "is-active" : ""}`}
+                style={{ backgroundImage: `url("${item.image.blurDataURL || item.image.src}")` }}
+              />
+            ))}
+          </div>
+        )}
+        <div className="home-ref-photos">
+          {slides.map((item, index) => (
+            <Image
+              key={item.id}
+              src={item.image}
+              alt={index === slide ? item.alt : ""}
+              fill
+              priority={index === 0}
+              sizes="100vw"
+              className={`home-ref-slide ${index === slide ? "is-active" : ""}`}
+            />
+          ))}
+        </div>
         <div className="home-ref-shade" />
         <div className="home-ref-hero-inner">
+          {fullscreen && (
+            <Image
+              className="home-ref-fullscreen-logo"
+              src="/images/logo/2.svg"
+              width={40}
+              height={40}
+              alt="Kshitij Adhikaree"
+            />
+          )}
           <div className="home-ref-hero-copy">
             <p className="home-ref-eyebrow">KATHMANDU · VISUAL JOURNAL &amp; SOFTWARE STUDIO</p>
             <h1>I create visual stories and build digital products.</h1>
@@ -64,23 +281,34 @@ export default function ReferenceHome() {
             </div>
           </div>
           <div className="home-ref-slideshow-controls">
+            <div className="home-ref-control-pill" role="group" aria-label="Slideshow controls">
+              <button
+                className="home-ref-play-toggle"
+                type="button"
+                onClick={() => setPlaying((value) => !value)}
+                aria-label={playing ? "Pause slideshow" : "Play slideshow"}
+                title={playing ? "Pause slideshow" : "Play slideshow"}
+              >
+                {playing ? <FiPause aria-hidden="true" /> : <FiPlay aria-hidden="true" />}
+              </button>
+              <span className="home-ref-control-divider" aria-hidden="true" />
+              <HomepageMusic />
+            </div>
             <button
-              className="home-ref-play-toggle"
+              ref={toggleRef}
+              className="home-ref-play-toggle home-ref-fullscreen-toggle"
               type="button"
-              onClick={() => setPlaying((value) => !value)}
-              aria-label={playing ? "Pause slideshow" : "Play slideshow"}
+              onClick={toggle}
+              aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              title={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
             >
-              {playing ? (
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M8 5h3v14H8zM14 5h3v14h-3z" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M8 5.5v13l10-6.5z" />
-                </svg>
-              )}
+              {fullscreen ? <FiMinimize aria-hidden="true" /> : <FiMaximize aria-hidden="true" />}
             </button>
-            <div className="home-ref-indicators" aria-label="Featured photograph rotation">
+            <div
+              className="home-ref-indicators"
+              style={{ "--slide-count": slides.length }}
+              aria-label="Featured photograph rotation"
+            >
               {slides.map((item, index) => (
                 <button
                   key={item.id}

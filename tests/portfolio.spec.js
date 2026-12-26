@@ -15,6 +15,7 @@ const routes = [
   "/work/shadow-swap",
   "/work/vertex-treks",
   "/work/composia",
+  "/work/teamup",
   "/404",
 ];
 for (const width of [320, 768, 1440]) {
@@ -40,9 +41,11 @@ test("projects appear in their respective categories", async ({ page }) => {
   await page.getByRole("button", { name: /^Apps/ }).click();
   await expect(khelna).toBeVisible();
   await expect(titles.filter({ hasText: "Composia" })).toBeVisible();
+  await expect(titles.filter({ hasText: "TeamUp" })).toBeVisible();
   await page.getByRole("button", { name: /^Websites/ }).click();
   await expect(khelna).toBeVisible();
   await expect(titles.filter({ hasText: "Composia" })).toHaveCount(0);
+  await expect(titles.filter({ hasText: "TeamUp" })).toHaveCount(0);
 });
 
 test("search and photo dialogs support keyboard close and focus return", async ({ page }) => {
