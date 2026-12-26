@@ -20,7 +20,7 @@ export default function ReferenceDetail({ item }) {
         <meta name="description" content={item.description} />
       </Head>
       <div
-        className={`detail-ref-page detail-ref-page-${item.slug} ${["tuno", "khelna-jaam", "patro"].includes(item.slug) ? "detail-ref-page-tuno" : ""}`}
+        className={`detail-ref-page detail-ref-page-${item.slug} ${item.categories?.includes("apps") ? "detail-ref-page-tuno" : ""}`}
       >
         <Link className="detail-ref-back" href="/applications">
           ← Back to Projects

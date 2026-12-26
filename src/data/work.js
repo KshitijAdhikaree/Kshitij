@@ -4,7 +4,7 @@ import patro from "../../public/images/projects/Patro_ Your Dates, Your Culture.
 import tuno from "../../public/images/projects/Tuno Guitar Tuner App Banner.png";
 import shadowSwap from "../../public/images/projects/Shadow Swap_ Journey Begins.png";
 import vertexTreks from "../../public/images/projects/vertex-treks.png";
-import portfolio from "../../public/images/projects/personal portfolio.png";
+import composia from "../../public/images/projects/composia.png";
 import profile from "../../public/images/profile/developer.png";
 
 // Optional per-project access: testingAccess: { enabled: true,
@@ -35,13 +35,13 @@ export const work = [
     outcome: "A sharper digital presence that gives the business a more memorable point of view.",
   },
   ...[
-    { slug: "khelna-jaam", title: "KhelnaJaam", category: "apps", type: "App", image: khelnaJaam, icon: "/images/projects/khelna-jaam-icon.png", externalUrl: "https://khelnajaam.com", description: "Find nearby sports venues, book a place to play, and bring players together. KhelnaJaam makes it easier to discover your next match." },
-    { slug: "patro", title: "Patro", category: "apps", type: "App", image: patro, icon: "/images/projects/patro-icon.png", playStoreOptInUrl: "https://play.google.com/apps/testing/com.neppatro.myapp", description: "Keep Nepali and Gregorian dates together in one calendar. Patro brings date conversion and festival information into a simple, everyday view." },
-    { slug: "tuno", title: "Tuno", category: "apps", type: "App", image: tuno, icon: "/images/projects/tuno-icon.png", playStoreOptInUrl: "https://play.google.com/apps/testing/com.kshitij121.guitartuner", description: "Tune your guitar in real time with a clear, simple interface that works offline." },
-    { slug: "shadow-swap", title: "Shadow Swap", category: "games", type: "Game", image: shadowSwap, description: "Shadow Swap: Journey Begins." },
-    { slug: "vertex-treks", title: "Vertex Treks", category: "websites", type: "Website", image: vertexTreks, description: "A digital experience for Vertex Treks." },
-    { slug: "personal-portfolio", title: "Personal Portfolio", category: "websites", type: "Website", image: portfolio, description: "A personal portfolio showcasing creative work." },
-  ].map(project => ({ ...project, discipline: "Applications", gallery: [project.image], tools: [], status: "published", ...(project.category !== "websites" ? { testingAccess: { enabled: true, ...codeSathiTestingCommunity, ...(project.playStoreOptInUrl ? { playStoreOptInUrl: project.playStoreOptInUrl } : {}), ...(project.slug === "khelna-jaam" ? { playStoreComingSoon: true } : {}) } } : {}) })),
+    { slug: "khelna-jaam", title: "KhelnaJaam", testingEnabled: true, categories: ["apps", "websites"], type: "App & Website", image: khelnaJaam, icon: "/images/projects/khelna-jaam-icon.png", externalUrl: "https://khelnajaam.com", description: "Find nearby sports venues, book a place to play, and bring players together. KhelnaJaam makes it easier to discover your next match." },
+    { slug: "patro", title: "Patro", testingEnabled: true, categories: ["apps"], type: "App", image: patro, icon: "/images/projects/patro-icon.png", playStoreOptInUrl: "https://play.google.com/apps/testing/com.neppatro.myapp", description: "Keep Nepali and Gregorian dates together in one calendar. Patro brings date conversion and festival information into a simple, everyday view." },
+    { slug: "tuno", title: "Tuno", testingEnabled: true, categories: ["apps"], type: "App", image: tuno, icon: "/images/projects/tuno-icon.png", playStoreOptInUrl: "https://play.google.com/apps/testing/com.kshitij121.guitartuner", description: "Tune your guitar in real time with a clear, simple interface that works offline." },
+    { slug: "shadow-swap", title: "Shadow Swap", testingEnabled: true, categories: ["games"], type: "Game", image: shadowSwap, description: "Shadow Swap: Journey Begins." },
+    { slug: "vertex-treks", title: "Vertex Treks", categories: ["websites"], type: "Website", image: vertexTreks, description: "A digital experience for Vertex Treks." },
+    { slug: "composia", title: "Composia", testingEnabled: true, categories: ["apps"], type: "App", image: composia, icon: "/images/projects/composia-icon.png", playStoreOptInUrl: "https://play.google.com/store/apps/details?id=com.kshitij121.composia", description: "Practice framing photos and videos, explore cinematography, and learn how to edit your shots." },
+  ].map(project => ({ ...project, discipline: "Applications", gallery: [project.image], tools: [], status: "published", ...(project.testingEnabled ? { testingAccess: { enabled: true, ...codeSathiTestingCommunity, ...(project.playStoreOptInUrl ? { playStoreOptInUrl: project.playStoreOptInUrl } : {}), ...(project.slug === "khelna-jaam" ? { playStoreComingSoon: true } : {}) } } : {}) })),
   {
     slug: "through-the-lens",
     title: "Through the lens",

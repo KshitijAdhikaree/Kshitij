@@ -10,7 +10,7 @@
  * @property {PortfolioImage[]} gallery
  * @property {string[]} tools
  * @property {string} status
- * @property {string} [category]
+ * @property {string[]} [categories]
  * @property {string} [year]
  * @property {string} [role]
  * @property {string} [icon]
