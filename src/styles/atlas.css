@@ -1,0 +1,676 @@
+.orbit #orbit-destinations.universe-atlas {
+  --peach: #ffbc93;
+  --muted: #a0b0c8;
+  --edge: 1px solid #bedaff28;
+  --gap: clamp(18px, 2.6vw, 44px);
+  position: fixed;
+  inset: 0;
+  max-height: none;
+  width: auto;
+  isolation: isolate;
+  overflow: hidden;
+  z-index: 40;
+  color: #f5f8ff;
+  background: radial-gradient(ellipse at 52% 48%, #152237 0%, #080f1f 41%, #030711 80%);
+  font: 500 14px/1.35 var(--body);
+  letter-spacing: 0;
+  text-align: left;
+  touch-action: none;
+}
+.universe-atlas :is(button, input, select) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  letter-spacing: inherit;
+}
+.universe-atlas button,
+.universe-atlas select {
+  cursor: pointer;
+}
+.universe-atlas button:focus-visible,
+.universe-atlas select:focus-visible {
+  outline: 2px solid var(--peach);
+  outline-offset: 3px;
+}
+.universe-atlas :is(.ua-field, canvas, .ua-field > svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ua-field {
+  pointer-events: none;
+  overflow: hidden;
+}
+.ua-field button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  height: var(--size);
+  width: var(--size);
+  pointer-events: auto;
+  border-radius: 50%;
+}
+.ua-field button span {
+  position: absolute;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  top: calc(100% + 9px);
+  text-shadow:
+    0 1px 4px #000,
+    0 0 8px #000;
+  color: #d6e0f3;
+}
+.ua-field button:before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 100%;
+  border: 1px solid transparent;
+}
+.ua-field button:is(:hover, [aria-pressed="true"]) {
+  z-index: 2;
+}
+.ua-field button:is(:hover, [aria-pressed="true"]):before {
+  border-color: var(--peach);
+  box-shadow:
+    0 0 0 5px #ffa47512,
+    0 0 25px #ffae763d;
+}
+.ua-field button:is(:hover, [aria-pressed="true"]) span {
+  color: var(--peach);
+  font-weight: 650;
+  top: calc(100% + 14px);
+}
+.ua-globe {
+  display: block;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--tone) center/cover;
+  box-shadow:
+    inset calc(var(--size) * -0.23) calc(var(--size) * -0.13) calc(var(--size) * 0.34) #000c,
+    inset 1px 1px 3px #ffffff70,
+    0 0 12px color-mix(in srgb, var(--tone) 22%, transparent);
+  flex: none;
+}
+.ua-globe[data-kind="Star"] {
+  box-shadow:
+    0 0 9px var(--tone),
+    0 0 32px var(--tone),
+    0 0 85px #ff94405c;
+}
+.ua-globe[data-kind="Black hole"] {
+  background: black;
+  border: 2px solid var(--tone);
+  box-shadow: 0 0 9px var(--tone);
+}
+.ua-globe:is([data-kind="Galaxy"], [data-kind="Nebula"], [data-kind="Illustration"]) {
+  background: radial-gradient(white, var(--tone), transparent 72%);
+  box-shadow: 0 0 16px var(--tone);
+  transform: rotate(-30deg) scaleY(0.58);
+}
+.ua-globe[data-kind="Black hole"]:after,
+.ua-field [aria-label="Saturn"] i:after {
+  content: "";
+  position: absolute;
+  inset: 30% -42%;
+  border: 2px solid var(--tone);
+  border-top-color: transparent;
+  border-radius: 50%;
+  transform: rotate(-25deg);
+}
+.ua-ship,
+.ua-legend i {
+  background: #91f6ff;
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  box-shadow:
+    0 0 0 3px #0d364b,
+    0 0 15px #46daff;
+}
+.ua-ship {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+}
+.ua-ship:after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid #85efff;
+  animation: ua-beacon 1.85s infinite;
+}
+.ua-ship svg {
+  position: absolute;
+  top: calc(50% - 10px);
+  left: 50%;
+  transform-origin: 0 50%;
+}
+@keyframes ua-beacon {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+[data-reduced="true"] .ua-ship:after {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ua-ship:after {
+    animation: none;
+  }
+}
+.ua-top,
+.ua-actions,
+.ua-brand,
+.ua-search,
+.ua-active,
+.ua-card,
+.ua-fly,
+.ua-mini,
+.ua-legend,
+.ua-results button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ua-top {
+  position: absolute;
+  top: max(var(--gap), env(safe-area-inset-top));
+  left: var(--gap);
+  right: var(--gap);
+  justify-content: space-between;
+  z-index: 5;
+  pointer-events: none;
+}
+.ua-top > * {
+  pointer-events: auto;
+}
+.ua-brand {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+.ua-brand svg {
+  color: var(--peach);
+}
+.ua-search,
+.ua-icon,
+.ua-card,
+.ua-results,
+.ua-active,
+.ua-info,
+.ua-scale select {
+  border: var(--edge) !important;
+  background: #0c1424e8 !important;
+  backdrop-filter: blur(16px);
+  border-radius: 16px;
+  box-shadow: 0 8px 36px #0003;
+}
+.ua-actions {
+  gap: 8px;
+}
+.universe-atlas .ua-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #d7e2f1;
+}
+.universe-atlas .ua-icon:hover {
+  color: var(--peach);
+  background: #1a283e !important;
+}
+.ua-search {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(35vw, 430px);
+  height: 46px;
+  border-radius: 30px;
+  padding: 0 15px;
+  color: var(--muted);
+}
+.ua-search:focus-within {
+  border-color: #ffbb9199 !important;
+}
+.ua-search input {
+  outline: none;
+  min-width: 0;
+  flex: 1;
+  color: white;
+}
+.ua-search input::placeholder {
+  color: #98a7be;
+}
+.ua-search kbd {
+  font: 500 11px var(--body);
+  padding: 3px 7px;
+  border: var(--edge);
+  border-radius: 5px;
+}
+.ua-search .ua-icon {
+  width: 30px;
+  height: 30px;
+  border: 0 !important;
+}
+.ua-results,
+.ua-info {
+  position: absolute;
+  top: calc(100% + 12px);
+  padding: 10px;
+  max-height: 58dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.ua-results {
+  left: 0;
+  width: 100%;
+  --size: 22px;
+}
+.ua-results small {
+  display: block;
+  padding: 8px 10px 12px;
+}
+.ua-results button {
+  width: 100%;
+  border-radius: 10px;
+  padding: 11px;
+  text-align: left;
+}
+.ua-results button:hover {
+  background: #ffffff10;
+}
+.ua-results b {
+  font-weight: 500;
+  color: white;
+}
+.ua-results span {
+  margin-left: auto;
+  font-size: 12px;
+}
+.ua-info {
+  z-index: 6;
+  top: calc(var(--gap) + 55px);
+  right: var(--gap);
+  width: min(360px, 90vw);
+  padding: 20px;
+  color: #c4d2e6;
+  line-height: 1.55;
+}
+.ua-info p {
+  margin: 12px 0;
+}
+.ua-info a {
+  color: var(--peach);
+}
+.ua-levels,
+.ua-tools {
+  display: grid;
+  position: absolute;
+  top: 47%;
+  transform: translateY(-50%);
+}
+.ua-levels {
+  left: var(--gap);
+  gap: clamp(12px, 3.4vh, 38px);
+  font-size: 13px;
+}
+.ua-levels:before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 10px;
+  bottom: 10px;
+  width: 1px;
+  background: #354159;
+}
+.ua-levels button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #9cacc3;
+  height: 22px;
+}
+.ua-levels i {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  background: #576781;
+  border: 4px solid #060c18;
+  border-radius: 50%;
+}
+.ua-levels button:is(:hover, [aria-pressed="true"]) {
+  color: var(--peach);
+}
+.ua-levels [aria-pressed="true"] i {
+  box-shadow:
+    0 0 0 1px var(--peach),
+    0 0 14px #ffaf7466;
+  background: var(--peach);
+  border-width: 3px;
+}
+.ua-tools {
+  right: var(--gap);
+  gap: 8px;
+}
+.ua-tools button:nth-child(2) {
+  margin-bottom: 12px;
+}
+.ua-card,
+.ua-scale,
+.ua-legend,
+.ua-active {
+  position: absolute;
+  bottom: max(var(--gap), env(safe-area-inset-bottom));
+}
+.ua-scale {
+  left: var(--gap);
+  font-size: 15px;
+}
+.ua-scale span,
+.ua-scale small,
+.ua-card span,
+.ua-results small {
+  color: var(--muted);
+}
+.ua-scale small {
+  display: block;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.ua-scale select {
+  display: none;
+}
+.ua-legend {
+  left: var(--gap);
+  top: calc(var(--gap) + 53px);
+  bottom: auto;
+  color: #afbed3;
+  font-size: 12px;
+  padding-left: 4px;
+}
+.ua-legend span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid var(--peach);
+  margin-left: 9px;
+}
+.ua-card,
+.ua-active {
+  left: 54%;
+  transform: translateX(-50%);
+  padding: 16px 18px;
+  --size: 44px;
+  gap: 18px;
+  border-radius: 22px;
+}
+.ua-target {
+  display: grid;
+  gap: 2px;
+  min-width: 130px;
+}
+.ua-card small,
+.ua-card label,
+.ua-results small {
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--peach);
+}
+.ua-target button {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.ua-target span {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ua-card label {
+  border-left: var(--edge);
+  padding-left: 18px;
+  color: var(--muted);
+}
+.ua-card select {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  color: #fff;
+  letter-spacing: 0;
+}
+.universe-atlas option {
+  background: #101828;
+  color: white;
+}
+.ua-card .ua-fly {
+  padding: 14px 19px;
+  background: var(--peach);
+  border-radius: 28px;
+  color: #211912;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.ua-fly:hover {
+  background: #ffd0b3;
+}
+.ua-active {
+  bottom: calc(var(--gap) + 108px);
+  font-size: 12px;
+  padding: 9px 16px;
+  white-space: nowrap;
+}
+.ua-active button {
+  color: var(--peach);
+}
+.orbit #orbit-destinations.universe-atlas[data-mini="true"] {
+  inset: 76px auto auto 16px;
+  width: min(285px, 65vw);
+  height: min(255px, 40vh);
+  border: var(--edge);
+  border-radius: 20px;
+}
+.ua-mini {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  gap: 4px;
+}
+.ua-mini .ua-icon {
+  width: 32px;
+  height: 32px;
+}
+[data-mini="true"] .ua-field span {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .ua-card,
+  .ua-active {
+    left: 50%;
+  }
+  .ua-scale {
+    left: auto;
+    right: var(--gap);
+    top: calc(var(--gap) + 54px);
+    bottom: auto;
+    text-align: right;
+  }
+  .ua-scale div {
+    display: none;
+  }
+  .ua-levels {
+    font-size: 11px;
+  }
+  .ua-levels button {
+    gap: 8px;
+  }
+}
+@media (max-width: 739px), (max-height: 560px) {
+  .ua-top {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .ua-brand {
+    font-size: 17px;
+    gap: 7px;
+  }
+  .ua-brand svg {
+    width: 29px;
+  }
+  .ua-search {
+    position: relative;
+    order: 3;
+    width: 100%;
+    height: 42px;
+    left: 0;
+    transform: none;
+  }
+  .ua-actions {
+    gap: 5px;
+  }
+  .universe-atlas .ua-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .ua-levels,
+  .ua-legend,
+  .ua-scale div,
+  .ua-search kbd {
+    display: none;
+  }
+  .ua-scale {
+    left: var(--gap);
+    right: auto;
+    top: calc(var(--gap) + 103px);
+    text-align: left;
+    font-size: 12px;
+  }
+  .ua-scale select {
+    display: block;
+    padding: 7px 8px;
+  }
+  .ua-scale small {
+    font-size: 10px;
+  }
+  .ua-tools {
+    top: auto;
+    bottom: calc(var(--gap) + 108px);
+    transform: none;
+    display: flex;
+    gap: 6px;
+  }
+  .ua-tools button:nth-child(2) {
+    margin-bottom: 0;
+    margin-right: 6px;
+  }
+  .ua-card {
+    width: calc(100% - 24px);
+    max-width: 480px;
+    --size: 32px;
+    gap: 10px;
+    padding: 14px;
+    justify-content: space-between;
+  }
+  .ua-target {
+    min-width: 0;
+    flex: 1;
+  }
+  .ua-target button {
+    font-size: 15px;
+    white-space: normal;
+    line-height: 1.1;
+  }
+  .ua-target span {
+    font-size: 10px;
+  }
+  .ua-card label {
+    padding-left: 8px;
+  }
+  .ua-card select {
+    font-size: 11px;
+    width: 72px;
+  }
+  .ua-card .ua-fly {
+    font-size: 12px;
+    padding: 12px;
+    gap: 4px;
+  }
+  .ua-fly svg {
+    display: none;
+  }
+  .ua-active {
+    bottom: calc(var(--gap) + 155px);
+    font-size: 11px;
+    gap: 8px;
+  }
+  .ua-info {
+    top: 66px;
+  }
+  .ua-field button span {
+    font-size: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .ua-card > .ua-globe {
+    display: none;
+  }
+  .ua-card {
+    gap: 5px;
+  }
+}
+@media (max-height: 560px) {
+  .ua-top {
+    flex-wrap: nowrap;
+  }
+  .ua-search {
+    order: 0;
+    width: 40%;
+  }
+  .ua-actions {
+    order: 1;
+  }
+  .ua-scale {
+    top: 70px;
+  }
+  .ua-tools {
+    right: 12px;
+    bottom: 12px;
+    display: grid;
+  }
+  .ua-card {
+    padding: 7px 12px;
+    bottom: 8px;
+    max-width: 65vw;
+  }
+  .ua-card > .ua-globe {
+    display: none;
+  }
+  .ua-active {
+    bottom: 82px;
+  }
+}
+@media (min-width: 1001px) {
+  .ua-scale {
+    bottom: max(var(--gap), 64px);
+  }
+}

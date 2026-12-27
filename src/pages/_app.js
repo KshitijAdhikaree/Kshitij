@@ -7,6 +7,7 @@ import { useRouter } from "next/router";
 import RouteTransition from "@/components/RouteTransition";
 import { PortfolioShell } from "@/components/PortfolioUI";
 import "@/styles/redesign.css";
+import "@/styles/atlas.css";
 
 const display = Cormorant_Garamond({
   subsets: ["latin"],
@@ -39,7 +40,7 @@ export default function App({ Component, pageProps }) {
         <div
           className={`${display.variable} ${body.variable} ${mono.variable} min-h-screen bg-[var(--paper)] text-[var(--ink)]`}
         >
-          <PortfolioShell>
+          {Component.fullScreenGame ? <Component {...pageProps} /> : <PortfolioShell>
             <main className="route-content">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -53,7 +54,7 @@ export default function App({ Component, pageProps }) {
                 </motion.div>
               </AnimatePresence>
             </main>
-          </PortfolioShell>
+          </PortfolioShell>}
           <div className="grain fixed inset-0 z-50" aria-hidden="true" />
           <RouteTransition />
         </div>

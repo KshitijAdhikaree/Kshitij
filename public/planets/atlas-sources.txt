@@ -1,0 +1,20 @@
+Universe map • Data and interpretation
+
+HYG v4.1 by David Nash / Astronomy Nexus
+https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT
+The adapted hyg.json dataset is distributed under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+The selection includes stars brighter than apparent magnitude 5.7 or nearer than 12 pc, excluding the Sun and objects at or beyond 10,000 pc. Coordinates are rounded to 0.001 light-years. Each row holds equatorial Cartesian X, Y, Z in light-years, visual magnitude and color index.
+
+Reference material for named destinations
+https://science.nasa.gov/solar-system/solar-system-facts/
+https://science.nasa.gov/solar-system/moons/facts/
+https://science.nasa.gov/solar-system/dwarf-planets/
+https://science.nasa.gov/exoplanet-catalog/proxima-centauri-b/
+https://science.nasa.gov/exoplanets/trappist-1/
+https://www.esa.int/media/gaia-black-holes
+https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/
+https://science.nasa.gov/universe/galaxies/large-scale-structures/
+https://fire.biol.wwu.edu/alles/Cosmic_Evolution.pdf
+
+This is an educational simulation. Locations are approximate, with simplified mean circular orbits, arbitrary initial phases and an accelerated clock. Solar System distances and orbital periods are separate from the compressed display. View the original planet texture credits in CREDITS.txt. Additional surfaces, particle effects, galactic structure, the cosmic web and region waypoints are artistic interpretations. The outer limit represents an approximate comoving radius, not a measured location or a simulated expansion history.
