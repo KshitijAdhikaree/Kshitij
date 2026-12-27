@@ -2,7 +2,6 @@ import { useState } from "react";
 import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
-import { siteContent } from "@/data/siteContent";
 import { work } from "@/data/work";
 
 const projects = work.filter((item) => item.discipline === "Applications" && item.status === "published");
@@ -75,7 +74,7 @@ function Project({ item, featured, reverse }) {
   );
 }
 
-export default function ReferenceCode() {
+export default function ReferenceCode({ pageTitle = "Applications" }) {
   const [filter, setFilter] = useState("all");
   const displayed = filter === "all" ? projects : projects.filter((item) => inCategory(item, filter));
   const sectionTitle = filter === "all" ? "All projects" : tabs.find(([id]) => id === filter)[1];
@@ -83,7 +82,7 @@ export default function ReferenceCode() {
   return (
     <>
       <Head>
-        <title>{`Applications | ${siteContent.identity.name}`}</title>
+        <title>{pageTitle}</title>
         <meta
           name="description"
           content="Explore websites, apps, and games by Kshitij Adhikaree, including a Nepali calendar, an offline guitar tuner, and tools for organizing sports teams."

@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import PhotoViewer from "@/components/PhotoViewer";
 import TestingAccess from "@/components/TestingAccess";
-import { siteContent } from "@/data/siteContent";
 import { work } from "@/data/work";
 
 export default function ReferenceDetail({ item }) {
@@ -18,7 +17,7 @@ export default function ReferenceDetail({ item }) {
   return (
     <>
       <Head>
-        <title>{`${item.title} | ${siteContent.identity.name}`}</title>
+        <title>{item.title}</title>
         <meta name="description" content={item.description} />
       </Head>
       <div

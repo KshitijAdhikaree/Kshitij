@@ -6,7 +6,6 @@ import { FiPlay } from "react-icons/fi";
 import PhotoViewer from "@/components/PhotoViewer";
 import { Dialog } from "@/components/PortfolioUI";
 import { photoGallery } from "@/data/photography";
-import { siteContent } from "@/data/siteContent";
 import { longFormVideos, shortVideos } from "@/data/videography";
 
 const featuredFilm = longFormVideos[0] ?? shortVideos[0];
@@ -344,7 +343,7 @@ export default function ReferenceVisuals({ fullGallery = false }) {
   return (
     <>
       <Head>
-        <title>{`Visuals | ${siteContent.identity.name}`}</title>
+        <title>Visuals</title>
         <meta
           name="description"
           content="Browse photos, films, and reels by Kshitij Adhikaree, from mountain mornings to city nights."

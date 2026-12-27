@@ -1,12 +1,11 @@
 import Head from "next/head";
 import Link from "next/link";
-import { siteContent } from "@/data/siteContent";
 
 export default function MediaGalleryLayout({ title, description, intro, channel, children }) {
   return (
     <>
       <Head>
-        <title>{`${title} | ${siteContent.identity.name}`}</title>
+        <title>{title}</title>
         <meta name="description" content={description} />
       </Head>
       <div className="gallery-ref-page">

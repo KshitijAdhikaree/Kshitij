@@ -231,7 +231,7 @@ export default function ReferenceHome() {
   return (
     <>
       <Head>
-        <title>{`${siteContent.identity.name} | Photography, Video & Apps`}</title>
+        <title>{siteContent.identity.name}</title>
         <meta
           name="description"
           content="Explore photography, films, reels, and apps by Kshitij Adhikaree, a photographer, filmmaker, and developer based in Kathmandu, Nepal."

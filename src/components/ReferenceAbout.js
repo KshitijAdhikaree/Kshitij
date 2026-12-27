@@ -72,7 +72,7 @@ export default function ReferenceAbout() {
   return (
     <>
       <Head>
-        <title>{`About ${siteContent.identity.name}`}</title>
+        <title>About</title>
         <meta
           name="description"
           content="Get to know Kshitij Adhikaree, a developer in Kathmandu who builds apps and websites, takes photos, and makes films."
