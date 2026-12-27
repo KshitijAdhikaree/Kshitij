@@ -2,28 +2,30 @@ import { useCallback, useState } from "react";
 import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
-import { Dialog } from "@/components/PortfolioUI";
-import { work } from "@/data/work";
+import PhotoViewer from "@/components/PhotoViewer";
 import TestingAccess from "@/components/TestingAccess";
+import { siteContent } from "@/data/siteContent";
+import { work } from "@/data/work";
 
 export default function ReferenceDetail({ item }) {
   const [selected, setSelected] = useState(null);
   const close = useCallback(() => setSelected(null), []);
   if (!item) return null;
+  const hasStory = item.challenge || item.process || item.outcome;
   const related = work.filter(
     (project) => project.status === "published" && project.slug !== item.slug,
   );
   return (
     <>
       <Head>
-        <title>{`${item.title} — Kshitij Adhikaree`}</title>
+        <title>{`${item.title} | ${siteContent.identity.name}`}</title>
         <meta name="description" content={item.description} />
       </Head>
       <div
         className={`detail-ref-page detail-ref-page-${item.slug} ${item.categories?.includes("apps") ? "detail-ref-page-tuno" : ""}`}
       >
         <Link className="detail-ref-back" href="/applications">
-          ← Back to Projects
+          ← Back to projects
         </Link>
         <section className="detail-ref-hero">
           <div className="detail-ref-hero-copy">
@@ -42,17 +44,14 @@ export default function ReferenceDetail({ item }) {
                 </span>
               )}
               <div>
-                <p className="home-ref-eyebrow">
-                  {item.discipline} · {item.type}
-                  {item.year && ` · ${item.year}`}
-                </p>
+                <p className="home-ref-eyebrow">{item.type}</p>
                 <h1>{item.title}</h1>
               </div>
             </div>
             <button
               className="detail-ref-stage detail-ref-stage-mobile"
               onClick={() => setSelected(item.image)}
-              aria-label={`View ${item.title} preview larger`}
+              aria-label={`Open the ${item.title} preview`}
             >
               <span
                 className="detail-ref-preview"
@@ -62,37 +61,32 @@ export default function ReferenceDetail({ item }) {
               >
                 <Image
                   src={item.image}
-                  alt={`${item.title} preview`}
+                  alt=""
                   fill
                   sizes="100vw"
                 />
               </span>
             </button>
             <p>{item.description}</p>
-            <div className="detail-ref-actions">
-              {item.externalUrl && (
-                <a
-                  className="ui-button"
-                  href={item.externalUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {item.slug === "khelna-jaam"
-                    ? "Visit website ↗"
-                    : "Open project ↗"}
-                </a>
-              )}
-              {(item.challenge || item.process) && (
-                <a className="visual-ref-secondary" href="#project-story">
-                  Explore the project ↓
-                </a>
-              )}
-            </div>
+            {(item.externalUrl || hasStory) && (
+              <div className="detail-ref-actions">
+                {item.externalUrl && (
+                  <a className="ui-button" href={item.externalUrl} target="_blank" rel="noreferrer">
+                    Visit the website ↗
+                  </a>
+                )}
+                {hasStory && (
+                  <a className="visual-ref-secondary" href="#project-story">
+                    Read the project story ↓
+                  </a>
+                )}
+              </div>
+            )}
           </div>
           <button
             className="detail-ref-stage detail-ref-stage-desktop"
             onClick={() => setSelected(item.image)}
-            aria-label={`View ${item.title} preview larger`}
+            aria-label={`Open the ${item.title} preview`}
           >
             <span
               className="detail-ref-preview"
@@ -102,7 +96,7 @@ export default function ReferenceDetail({ item }) {
             >
               <Image
                 src={item.image}
-                alt={`${item.title} preview`}
+                alt=""
                 fill
                 priority
                 sizes="(max-width:767px) 100vw, 50vw"
@@ -110,38 +104,38 @@ export default function ReferenceDetail({ item }) {
             </span>
           </button>
         </section>
-        <section className="detail-ref-facts">
-          <div>
-            <span>PROJECT</span>
-            <strong>{item.type}</strong>
+        {(item.year || item.role || item.tools.length > 0) && (
+          <div className="detail-ref-facts">
+            {item.year && (
+              <div>
+                <span>Year</span>
+                <strong>{item.year}</strong>
+              </div>
+            )}
+            {item.role && (
+              <div>
+                <span>What I did</span>
+                <strong>{item.role}</strong>
+              </div>
+            )}
+            {item.tools.length > 0 && (
+              <div>
+                <span>Tools I used</span>
+                <strong>{item.tools.join(", ")}</strong>
+              </div>
+            )}
           </div>
-          {item.year && (
-            <div>
-              <span>YEAR</span>
-              <strong>{item.year}</strong>
-            </div>
-          )}
-          {item.role && (
-            <div>
-              <span>MY ROLE</span>
-              <strong>{item.role}</strong>
-            </div>
-          )}
-        </section>
+        )}
         <section className="detail-ref-section">
           <div className="detail-ref-heading">
-            <div>
-              <p className="home-ref-eyebrow">INTERFACE PREVIEW</p>
-              <h2>Project gallery</h2>
-            </div>
-            <span>SELECT AN IMAGE TO EXPAND</span>
+            <h2>A closer look</h2>
           </div>
           <div className="detail-ref-gallery">
             {item.gallery.map((image, index) => (
               <figure key={index}>
                 <button
                   onClick={() => setSelected(image)}
-                  aria-label={`View ${item.title} image ${index + 1} larger`}
+                  aria-label={`Open gallery image ${index + 1} of ${item.gallery.length}`}
                 >
                   <span
                     className="detail-ref-gallery-image"
@@ -149,92 +143,45 @@ export default function ReferenceDetail({ item }) {
                   >
                     <Image
                       src={image}
-                      alt={`${item.title} project image ${index + 1}`}
+                      alt=""
                       fill
                       sizes="(max-width:767px) 100vw, 50vw"
                     />
                   </span>
                 </button>
-                <figcaption>
-                  {item.title} · {String(index + 1).padStart(2, "0")}
-                </figcaption>
+                {item.gallery.length > 1 && <figcaption>Image {index + 1} of {item.gallery.length}</figcaption>}
               </figure>
             ))}
           </div>
         </section>
-        {(item.challenge || item.process) && (
+        {hasStory && (
           <section id="project-story" className="detail-ref-story">
             <div>
-              <p className="home-ref-eyebrow">THE IDEA BEHIND THE PROJECT</p>
-              <h2>Thoughtfully made, with purpose.</h2>
-              <p>{item.challenge}</p>
-              <p>{item.process}</p>
+              <h2>The story behind the project</h2>
+              {item.challenge && <p>{item.challenge}</p>}
+              {item.process && <p>{item.process}</p>}
+              {item.outcome && <p>{item.outcome}</p>}
             </div>
             <div className="detail-ref-story-image">
               <Image
                 src={item.image}
-                alt={`${item.title} project`}
+                alt=""
                 fill
                 sizes="(max-width:767px) 100vw, 50vw"
               />
             </div>
           </section>
         )}
-        {(item.challenge || item.process || item.outcome) && (
-          <section className="detail-ref-section">
-            <div className="detail-ref-heading">
-              <div>
-                <p className="home-ref-eyebrow">CRAFT &amp; APPROACH</p>
-                <h2>Design &amp; development</h2>
-              </div>
-            </div>
-            <div className="detail-ref-contributions">
-              <article>
-                <p className="home-ref-eyebrow">01 · CHALLENGE</p>
-                <h3>The brief</h3>
-                <p>{item.challenge}</p>
-              </article>
-              <article>
-                <p className="home-ref-eyebrow">02 · PROCESS</p>
-                <h3>The work</h3>
-                <p>{item.process}</p>
-              </article>
-              <article>
-                <p className="home-ref-eyebrow">03 · OUTCOME</p>
-                <h3>The result</h3>
-                <p>{item.outcome}</p>
-              </article>
-            </div>
-          </section>
-        )}
         <TestingAccess
+          projectName={item.title}
           testingAccess={item.testingAccess}
           playStoreUrl={item.playStoreUrl}
         />
-        <section className="detail-ref-cta">
-          <div>
-            <p className="home-ref-eyebrow">EXPLORE THE PROJECT</p>
-            <h2>See it in action.</h2>
-            {item.tools.length > 0 && <p>{item.tools.join(" · ")}</p>}
-          </div>
-          {item.externalUrl && (
-            <a
-              className="ui-button"
-              href={item.externalUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {item.slug === "khelna-jaam"
-                ? "Visit website ↗"
-                : "Open project ↗"}
-            </a>
-          )}
-        </section>
         <section className="detail-ref-section">
           <div className="detail-ref-heading">
-            <h2>More software projects</h2>
+            <h2>More projects I’ve worked on</h2>
             <Link href="/applications" className="home-ref-link">
-              Explore all projects →
+              See all projects →
             </Link>
           </div>
           <div className="detail-ref-related">
@@ -266,9 +213,9 @@ export default function ReferenceDetail({ item }) {
           image={selected}
           title={`${item.title} preview`}
           onClose={close}
+          unoptimized
         />
       )}
     </>
   );
 }
-import PhotoViewer from "@/components/PhotoViewer";

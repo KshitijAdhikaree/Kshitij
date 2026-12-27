@@ -3,7 +3,7 @@ import { FiMaximize, FiMinimize, FiPause, FiPlay, FiVolume2, FiVolumeX } from "r
 import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
-import { Dialog } from "@/components/PortfolioUI";
+import PhotoViewer from "@/components/PhotoViewer";
 import { photoGallery } from "@/data/photography";
 import { longFormVideos, shortVideos } from "@/data/videography";
 import { siteContent } from "@/data/siteContent";
@@ -14,6 +14,11 @@ const slides = photoGallery.filter(
   (item) => item.image.width > item.image.height && !["03", "04", "07", "08"].includes(item.id),
 );
 const featured = work.find((item) => item.slug === "tuno");
+const appPreview = work.find((item) => item.slug === "composia");
+const videoPreviews = [
+  { video: longFormVideos[0], label: "Explore my films" },
+  { video: shortVideos[0], label: "Explore reels and shorts" },
+];
 
 function useFullscreenSlideshow() {
   const heroRef = useRef(null);
@@ -226,8 +231,11 @@ export default function ReferenceHome() {
   return (
     <>
       <Head>
-        <title>Home</title>
-        <meta name="description" content={siteContent.identity.intro} />
+        <title>{`${siteContent.identity.name} | Photography, Video & Apps`}</title>
+        <meta
+          name="description"
+          content="Explore photography, films, reels, and apps by Kshitij Adhikaree, a photographer, filmmaker, and developer based in Kathmandu, Nepal."
+        />
       </Head>
       <section
         ref={heroRef}
@@ -272,12 +280,14 @@ export default function ReferenceHome() {
             />
           )}
           <div className="home-ref-hero-copy">
-            <p className="home-ref-eyebrow">KATHMANDU · VISUAL JOURNAL &amp; SOFTWARE STUDIO</p>
-            <h1>I create visual stories and build digital products.</h1>
-            <p>{siteContent.identity.intro}</p>
+            <p className="home-ref-eyebrow">{siteContent.identity.location}</p>
+            <h1>Hi, I’m {siteContent.identity.name}.</h1>
+            <p>
+              I take photos of places and everyday life, make films and reels, and build apps and websites.
+            </p>
             <div className="home-ref-hero-actions">
               <button onClick={() => scrollTo("explore")}>Explore my work ↓</button>
-              <button onClick={() => scrollTo("featured-apps")}>Discover my apps →</button>
+              <button onClick={() => scrollTo("featured-apps")}>See my featured app ↓</button>
             </div>
           </div>
           <div className="home-ref-slideshow-controls">
@@ -307,13 +317,14 @@ export default function ReferenceHome() {
             <div
               className="home-ref-indicators"
               style={{ "--slide-count": slides.length }}
-              aria-label="Featured photograph rotation"
+              role="group"
+              aria-label="Choose a photo"
             >
               {slides.map((item, index) => (
                 <button
                   key={item.id}
                   onClick={() => setSlide(index)}
-                  aria-label={`Show ${item.title}`}
+                  aria-label={`Show photo: ${item.alt}`}
                   aria-pressed={slide === index}
                 />
               ))}
@@ -324,11 +335,8 @@ export default function ReferenceHome() {
       <div className="home-ref-content">
         <section id="explore" className="home-ref-section">
           <div className="home-ref-heading">
-            <div>
-              <p className="home-ref-eyebrow">EXPLORE ARCHIVE</p>
-              <h2>Curated by medium</h2>
-            </div>
-            <div className="home-ref-tabs" aria-label="Explore content by category">
+            <h2>Selected work</h2>
+            <div className="home-ref-tabs" role="group" aria-label="Filter selected work">
               {[
                 ["photos", "Photos"],
                 ["videos", "Videos"],
@@ -344,6 +352,7 @@ export default function ReferenceHome() {
             <div className="home-ref-photo-grid">
               <button
                 className="home-ref-photo home-ref-photo-main"
+                aria-label={`Open photo: ${photoGallery[0].alt}`}
                 onClick={() => setPhoto(photoGallery[0])}
               >
                 <span className="home-ref-image">
@@ -357,7 +366,12 @@ export default function ReferenceHome() {
               </button>
               <div className="home-ref-photo-pair">
                 {photoGallery.slice(1, 3).map((item) => (
-                  <button key={item.id} className="home-ref-photo" onClick={() => setPhoto(item)}>
+                  <button
+                    key={item.id}
+                    className="home-ref-photo"
+                    aria-label={`Open photo: ${item.alt}`}
+                    onClick={() => setPhoto(item)}
+                  >
                     <span className="home-ref-image">
                       <Image
                         src={item.image}
@@ -373,52 +387,49 @@ export default function ReferenceHome() {
           )}
           {tab === "videos" && (
             <div className="home-ref-video-grid">
-              {[longFormVideos[0], shortVideos[0]].map((video, index) => (
+              {videoPreviews.map(({ video, label }) => (
                 <Link key={video.videoId} href="/videography" className="home-ref-video">
                   <span className="home-ref-image">
                     <Image
                       src={`https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`}
-                      alt={index ? "Short film preview" : "Featured film preview"}
+                      alt=""
                       fill
                       unoptimized
                       sizes="(max-width: 767px) 100vw, 60vw"
                     />
                   </span>
-                  <strong>{index ? "Short film" : "Featured film"}</strong>
+                  <strong>{label} →</strong>
                 </Link>
               ))}
             </div>
           )}
           {tab === "apps" && (
-            <Link href={`/work/${featured.slug}`} className="home-ref-app-preview">
+            <Link
+              href={`/work/${appPreview.slug}`}
+              className="home-ref-app-preview"
+              aria-label={`See how ${appPreview.title} works`}
+            >
               <span className="home-ref-image">
                 <Image
-                  src={featured.image}
-                  alt={`${featured.title} preview`}
+                  src={appPreview.image}
+                  alt=""
                   fill
                   sizes="(max-width: 767px) 100vw, 60vw"
                 />
               </span>
               <span className="home-ref-app-preview-copy">
-                <span className="home-ref-eyebrow">
-                  {featured.type}
-                  {featured.year && ` · ${featured.year}`}
-                </span>
-                <strong>{featured.title}</strong>
-                <span>{featured.description}</span>
-                <span className="home-ref-link">View project details →</span>
+                <strong>{appPreview.title}</strong>
+                <span>An app I built to help you practice framing photos and videos.</span>
+                <span className="home-ref-link">See how {appPreview.title} works →</span>
               </span>
             </Link>
           )}
         </section>
         <section id="featured-apps" className="home-ref-section">
           <div className="home-ref-heading home-ref-heading-border">
-            <div>
-              <p className="home-ref-eyebrow">SOFTWARE STUDIO</p>
-              <h2>Featured applications</h2>
-            </div>
+            <h2>Featured app</h2>
             <Link className="home-ref-link" href="/applications">
-              All apps &amp; websites →
+              All software projects →
             </Link>
           </div>
           <div className="home-ref-feature home-ref-feature-tuno">
@@ -432,19 +443,19 @@ export default function ReferenceHome() {
                   height={64}
                 />
                 <div>
-                  <p className="home-ref-eyebrow">GUITAR TUNER APP</p>
+                  <p className="home-ref-eyebrow">Guitar tuner</p>
                   <h3>{featured.title}</h3>
                 </div>
               </div>
-              <p>{featured.description}</p>
+              <p>See your guitar’s pitch as you play. Tuno works offline, too.</p>
               <Link className="ui-button" href={`/work/${featured.slug}`}>
-                View project details →
+                Explore {featured.title} →
               </Link>
             </div>
             <div className="home-ref-tuno-banner">
               <Image
                 src={featured.image}
-                alt="Tuno guitar tuner app banner"
+                alt=""
                 sizes="(max-width: 767px) 100vw, 55vw"
               />
             </div>
@@ -460,31 +471,30 @@ export default function ReferenceHome() {
             />
           </div>
           <div>
-            <p className="home-ref-eyebrow">ABOUT · KATHMANDU, NEPAL</p>
-            <h2>Where visual storytelling meets independent software.</h2>
-            <p>{siteContent.biography}</p>
+            <h2>A little about me</h2>
+            <p>
+              My photos range from mountain mornings to city streets. I also enjoy building apps for
+              everyday things, like keeping track of Nepali dates with Patro.
+            </p>
             <Link href="/about" className="home-ref-link">
-              Read more about my practice →
+              More about me →
             </Link>
           </div>
         </section>
         <section className="home-ref-contact">
-          <div>
-            <p className="home-ref-eyebrow">COLLABORATION</p>
-            <h2>Let’s create something enduring.</h2>
-          </div>
+          <h2>Have a project in mind?</h2>
           <button
             className="ui-button"
             onClick={() => window.dispatchEvent(new Event("portfolio:contact"))}
           >
-            Start a conversation
+            Get in touch
           </button>
         </section>
       </div>
       {photo && (
         <PhotoViewer
           image={photo.image}
-          title={photo.title}
+          title={photo.alt}
           alt={photo.alt}
           onClose={close}
           onPrevious={() =>
@@ -502,4 +512,3 @@ export default function ReferenceHome() {
     </>
   );
 }
-import PhotoViewer from "@/components/PhotoViewer";

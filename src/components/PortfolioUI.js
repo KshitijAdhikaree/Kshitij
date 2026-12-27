@@ -160,9 +160,7 @@ export function PortfolioShell({ children }) {
       <footer className="ref-footer">
         <div className="ref-footer-inner">
           <span>KSHITIJ ADHIKAREE · KATHMANDU</span>
-          {router.pathname === "/about" ? (
-            <span>CODE · IMAGE · MOTION</span>
-          ) : (
+          {router.pathname !== "/about" && (
             <div>
               {siteContent.social
                 .filter((item) =>

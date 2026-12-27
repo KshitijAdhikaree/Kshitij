@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import Head from "next/head";
 import Image from "next/image";
-import Link from "next/link";
+import MediaGalleryLayout from "@/components/MediaGalleryLayout";
+import PhotoViewer from "@/components/PhotoViewer";
 import { photoGallery } from "@/data/photography";
 
 const galleryOrder = [
@@ -75,7 +75,8 @@ export default function ReferenceGallery() {
     <figure className="gallery-ref-frame" key={photo.id}>
       <button
         onClick={() => setSelected(photo)}
-        aria-label={`Open ${photo.alt} in fullscreen viewer`}
+        aria-label={`Open “${photo.title}” in the fullscreen viewer`}
+        aria-describedby={`photo-caption-${photo.id}`}
       >
         <Image
           src={photo.image}
@@ -87,40 +88,21 @@ export default function ReferenceGallery() {
           ⤢
         </span>
       </button>
+      <figcaption id={`photo-caption-${photo.id}`}>{photo.caption}</figcaption>
     </figure>
   );
   return (
     <>
-      <Head>
-        <title>Photography</title>
-        <meta name="description" content="Photography and visual studies by Kshitij Adhikaree." />
-      </Head>
-      <div className="gallery-ref-page">
-        <Link className="detail-ref-back" href="/visuals">
-          ← Back to Visuals
-        </Link>
-        <header className="gallery-ref-header">
-          <div>
-            <p className="home-ref-eyebrow">VISUAL ARCHIVE · FULL COLLECTION</p>
-            <h1>Photography</h1>
-            <p>Explore the complete photography collection. Select any frame to view it larger.</p>
-          </div>
-          <div className="gallery-ref-meta">
-            <span>{String(photoGallery.length).padStart(2, "0")} PHOTOGRAPHS · FULL COLLECTION</span>
-            <a
-              className="home-ref-link"
-              href="https://www.instagram.com/life.on.the.horizon/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Instagram @life.on.the.horizon ↗
-            </a>
-          </div>
-        </header>
+      <MediaGalleryLayout
+        title="Photography"
+        description="Browse Kshitij Adhikaree’s photographs of mountain light, misty valleys, and everyday scenes."
+        intro="I’m drawn to the way light changes a place, whether it’s a mountain catching the sun or a mural lit up after dark. Open any photo for a closer look."
+        channel={{ href: "https://www.instagram.com/life.on.the.horizon/", label: "More photos on Instagram" }}
+      >
         <section
           className="gallery-ref-grid"
           ref={galleryRef}
-          aria-label="Photography gallery collection"
+          aria-label="Photo gallery"
         >
           {rows.map((row, rowIndex) => (
             <div className="gallery-ref-row" key={rowIndex}>
@@ -136,29 +118,13 @@ export default function ReferenceGallery() {
             </div>
           ))}
         </section>
-        <section className="gallery-ref-closing">
-          <div>
-            <p className="home-ref-eyebrow">PHOTOGRAPHY &amp; COLLABORATION</p>
-            <h2>Looking for photography or visual stories?</h2>
-          </div>
-          <div>
-            <Link href="/visuals" className="about-ref-outline">
-              ← Visuals &amp; Film
-            </Link>
-            <button
-              className="ui-button"
-              onClick={() => window.dispatchEvent(new Event("portfolio:contact"))}
-            >
-              Inquire for shoots
-            </button>
-          </div>
-        </section>
-      </div>
+      </MediaGalleryLayout>
       {selected && (
         <PhotoViewer
           image={selected.image}
           title={selected.title}
           alt={selected.alt}
+          caption={selected.caption}
           onClose={close}
           onPrevious={() =>
             setSelected(
@@ -175,4 +141,3 @@ export default function ReferenceGallery() {
     </>
   );
 }
-import PhotoViewer from "@/components/PhotoViewer";
