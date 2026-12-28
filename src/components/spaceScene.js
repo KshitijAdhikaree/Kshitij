@@ -736,7 +736,7 @@ export function mount(canvas, view) {
   window.addEventListener("pagehide", saveTrip);
   const host = canvas.parentElement;
   const logo = new Image();
-  logo.src = "/images/logo/2.svg";
+  logo.src = "/images/projects/lost-in-space-icon.svg";
   let pendingPhoto = null;
   let exitPhoto = null;
   let encodingPhoto = false;
