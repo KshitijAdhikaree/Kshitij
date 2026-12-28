@@ -1,6 +1,9 @@
 import * as T from "three";
-import { catalog, horizon, LY } from "./universeCatalog";
+import { catalog, horizon, kmPerUnit, LY } from "./universeCatalog";
 import { orbit } from "./orbits";
+import { bodySurface, stellarSurface } from "./bodySurface";
+import { regionField } from "./regionView";
+import { pulsar } from "./pulsar";
 
 // Store destination-relative offsets separately from large intergalactic positions.
 export function coordinate(name, time, origin, out) {
@@ -9,8 +12,9 @@ export function coordinate(name, time, origin, out) {
   if (name === "Sun") return out.copy(origin).negate();
   const parent = item.parent || "Sun";
   coordinate(parent, time, origin, out);
-  const [x, , z] = orbit(name, time);
+  const [x, y, z] = orbit(name, time);
   out.x += x;
+  out.y += y;
   out.z += z;
   return out;
 }
@@ -18,23 +22,48 @@ export function sector(name) {
   const item = catalog[name];
   return item.center || (item.parent ? sector(item.parent) : [0, 0, 0]);
 }
+// Preserve local steering inside 10 million km. Beyond that, add seconds
+// per tenfold increase in distance to keep even cosmic journeys playable.
+const driveRange = 10_000_000 / kmPerUnit;
+const secondsPerDecade = { Hyperdrive: 2.2, Warp: 1.7, Jump: 1.3 };
 export function planTransit(length, mode, speed) {
-  if (length < 500 || (length < 300000 && (!mode || mode === "Auto"))) return null;
-  const drive =
-    !mode || mode === "Auto"
-      ? length > 1e6 * LY
-        ? "Jump"
-        : length > 100 * LY
-          ? "Warp"
-          : "Hyperdrive"
-      : mode;
-  const seconds = { Jump: 3.5, Warp: 6, Hyperdrive: 9 }[drive];
+  if (length < driveRange) return null;
+  let drive = mode;
+  let seconds = 6;
+  if (!mode || mode === "Auto") {
+    // Each faster drive only changes the slope beyond its own threshold.
+    // Carry forward the time already accrued in the nearer bands.
+    let start = driveRange;
+    for (const [name, end] of [
+      ["Hyperdrive", 100 * LY],
+      ["Warp", 1e6 * LY],
+      ["Jump", Infinity],
+    ]) {
+      drive = name;
+      seconds += secondsPerDecade[name] * Math.log10(Math.min(length, end) / start);
+      if (length <= end) break;
+      start = end;
+    }
+  } else {
+    seconds += secondsPerDecade[drive] * Math.log10(length / driveRange);
+  }
   return {
     drive,
-    duration: (seconds + Math.max(0, Math.log10(length / LY)) * 0.32) / speed,
+    duration: seconds / speed,
     elapsed: 0,
     length,
   };
+}
+// Blend a smooth launch into a logarithmic approach. Reserve the last fifth
+// for visible local travel, even when crossing billions of light-years.
+export function transitFrame(leg, stop) {
+  const t = Math.min(1, leg.elapsed / leg.duration);
+  const u = T.MathUtils.clamp((t - 0.24) / 0.56, 0, 1);
+  const decades = Math.max(0, Math.log(leg.length / (14 * stop)));
+  const scale = (leg.length - stop) * Math.exp(-decades * u * u * (3 - 2 * u));
+  const tail = (1 - t) ** 2 * (1 + 2 * t);
+  const slope = 6 * t * (1 - t) + (tail * decades * 6 * u * (1 - u)) / 0.56;
+  return { t, left: stop + scale * tail, speed: (scale * slope) / leg.duration };
 }
 export function constrain(origin, position) {
   if (origin.length() + position.length() < horizon) return;
@@ -50,61 +79,39 @@ export function constrain(origin, position) {
 
 // Only build detailed surfaces or particle fields when their sector is in view.
 export function populate(group, light, glow, singularity) {
-  const { type, color, name } = catalog[group.name];
+  const { type, color, name, surface } = catalog[group.name];
+  if (type === "Region") {
+    group.add(regionField(name));
+    return;
+  }
   if (type === "Black hole") {
-    group.add(singularity(light));
+    group.add(singularity(name));
     return;
   }
-  if (["Moon", "Dwarf planet", "Comet", "Exoplanet", "Asteroid"].includes(type)) {
-    const geometry = new T.IcosahedronGeometry(1, 22);
-    const p = geometry.attributes.position;
-    const rocky = ["Comet", "Asteroid"].includes(type) || ["Phobos", "Deimos"].includes(name);
-    const colors = [];
-    for (let j = 0; j < p.count; j++) {
-      const v = new T.Vector3().fromBufferAttribute(p, j);
-      const wave = (n) => Math.sin(n * v.x + 2 * Math.cos(v.y * n)) * Math.cos(v.z * n + v.y);
-      const h = wave(4) * 0.4 + wave(13) * 0.26 + wave(37) * 0.19 + wave(74) * 0.15;
-      const c = new T.Color(color).multiplyScalar(0.72 + h * 0.62);
-      if (type === "Exoplanet" && h < -0.12) c.set("#173554");
-      colors.push(c.r, c.g, c.b);
-      v.multiplyScalar(1 + h * (rocky ? 0.22 : 0.015));
-      p.setXYZ(j, v.x, v.y, v.z);
+  if (["Moon", "Dwarf planet", "Comet", "Asteroid", "Exoplanet"].includes(type)) {
+    group.add(bodySurface(name, surface));
+    if (type === "Comet") {
+      glow(group, light, 0xbfe6ef, 3.6).material.opacity = 0.14;
+      for (let j = 1; j <= 24; j++) {
+        const t = j / 24;
+        const ion = glow(group, light, 0x87bfff, 0.7 + 1.15 * t);
+        ion.position.z = 11 * t;
+        ion.material.opacity = 0.095 * (1 - t) ** 2;
+        const dust = glow(group, light, 0xf5d5a8, 1.65 + 3.5 * t);
+        dust.position.set(2.3 * t * t, 0, 7 * t);
+        dust.material.opacity = 0.065 * (1 - t) ** 2;
+      }
     }
-    geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-    geometry.computeVertexNormals();
-    const model = new T.Mesh(
-      geometry,
-      new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.94 }),
-    );
-    if (rocky || name === "Haumea") model.scale.set(1, 0.67, 0.83);
-    group.add(model);
-    if (type === "Comet")
-      for (let j = 0; j < 32; j++) {
-        const puff = glow(group, light, 0x84d9ff, 2 + j * 0.14);
-        puff.position.z = j * 0.45;
-        puff.material.opacity = 0.2 / (1 + j * 0.15);
-      }
     return;
   }
-  const star = type === "Star" || type === "Pulsar";
-  if (star) {
-    group.add(new T.Mesh(new T.SphereGeometry(1, 48, 36), new T.MeshBasicMaterial({ color })));
-    glow(group, light, color, 5);
-    if (type === "Pulsar")
-      for (const side of [-1, 1]) {
-        const jet = new T.Mesh(
-          new T.ConeGeometry(0.45, 6, 20),
-          new T.MeshBasicMaterial({
-            transparent: true,
-            opacity: 0.45,
-            color,
-            blending: T.AdditiveBlending,
-          }),
-        );
-        jet.rotation.z = side > 0 ? Math.PI : 0;
-        jet.position.y = side * 3;
-        group.add(jet);
-      }
+  if (type === "Star") {
+    group.add(stellarSurface(name, surface));
+    glow(group, light, color, 5.6).material.opacity = 0.78;
+    glow(group, light, color, 3.3).material.opacity = 0.96;
+    return;
+  }
+  if (type === "Pulsar") {
+    pulsar(group, light, glow);
     return;
   }
   const spiral = type === "Galaxy";
@@ -133,7 +140,7 @@ export function populate(group, light, glow, singularity) {
       geo,
       new T.PointsMaterial({
         vertexColors: true,
-        size: type === "Region" ? 0.018 : 0.009,
+        size: 0.009,
         transparent: true,
         opacity: 0.85,
         depthWrite: false,

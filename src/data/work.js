@@ -1,3 +1,15 @@
+import spaceFlight from "../../public/images/projects/lost-in-space.jpg";
+import alphaCentauri from "./space-alpha-centauri-a.png";
+import solarSystem from "./space-solar-system.png";
+import sirius from "./space-sirius.png";
+import sun from "./space-sun.png";
+import comaCluster from "./space-coma-cluster.png";
+import warp from "./space-warp.png";
+import sagittariusSide from "./space-sagittarius-side.png";
+import sagittariusRear from "./space-sagittarius-rear.png";
+import nebula from "./space-nebula.png";
+import galaxy from "./space-galaxy.png";
+import spaceLaunch from "../../public/images/projects/lost-in-space-launch.jpg";
 import horizonTech from "../../public/images/projects/horizontech.jpg";
 import khelnaJaam from "../../public/images/projects/KhelnaJaam.png";
 import patro from "../../public/images/projects/Patro_ Your Dates, Your Culture.png";
@@ -18,6 +30,37 @@ export const codeSathiTestingCommunity = {
 
 /** @type {import("./types").Project[]} */
 export const work = [
+  {
+    slug: "lost-in-space",
+    icon: "/images/projects/lost-in-space-icon.svg",
+    title: "Lost in Space",
+    discipline: "Applications",
+    categories: ["games"],
+    type: "Interactive 3D game",
+    description: "I turned my 404 page into a space game. Pilot a shuttle past Saturn, explore distant moons, and take photos along the way.",
+    role: "Game design and development",
+    image: spaceFlight,
+    detailCover: { image: spaceLaunch, alt: "Lost in Space launch console with Saturn and Titan" },
+    gallery: [alphaCentauri, sagittariusSide, galaxy],
+    playUrl: "/lost-in-space",
+    previews: [
+      { image: sagittariusSide, title: "Sagittarius A*", alt: "Side view of a rocket approaching the glowing disk of Sagittarius A*" },
+      { image: alphaCentauri, title: "Alpha Centauri A", alt: "A spacecraft approaching Alpha Centauri A" },
+      { image: solarSystem, title: "Solar System", alt: "A solar-powered spacecraft facing the Sun" },
+      { image: sirius, title: "Sirius", alt: "An astronaut silhouetted against blue Sirius" },
+      { image: sun, title: "Sun", alt: "An astronaut floating beside the Sun" },
+      { image: comaCluster, title: "Coma Cluster", alt: "An astronaut looking into the Coma Cluster" },
+      { image: warp, title: "En route to Sagittarius A*", alt: "A rocket flying through blue star trails toward Sagittarius A*" },
+      { image: sagittariusRear, title: "Sagittarius A*", alt: "View from behind the rocket facing the black hole" },
+      { image: nebula, title: "Deep space", alt: "A rocket flying into clouds of blue and copper dust" },
+      { image: galaxy, title: "Deep space", alt: "A rocket beside a luminous spiral galaxy" },
+    ],
+    tools: ["Three.js", "WebGL", "React", "Next.js"],
+    status: "published",
+    challenge: "A broken link leaves you with nowhere to go. I liked the idea of giving you an entire solar system to explore instead.",
+    process: "I built the flight scene in Three.js and used React for the controls and map. The hardest part was keeping a small moon in view as the camera moved from interplanetary distances to a close approach.",
+    outcome: "You can fly by hand or pick a destination and let autopilot take over. The same game still opens whenever someone follows a missing link on this site.",
+  },
   {
     slug: "horizon-tech-global",
     title: "Horizon Tech Global",

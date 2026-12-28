@@ -27,7 +27,9 @@ export function arrivalTitle(exit, earth) {
 }
 
 export const isHole = (body) => catalog[body.name].type === "Black hole";
-export const observation = (body) => (isHole(body) ? body.scale.x * 3 : body.scale.x + 1.45);
+export const hullClearance = (radius) => radius + Math.min(1.45, radius * 0.22);
+export const observation = (body) =>
+  isHole(body) ? body.scale.x * 3 : hullClearance(body.scale.x);
 export const threshold = (body) => body.scale.x * 1.12;
 const smooth = (x, lo = 0, hi = 1) => T.MathUtils.smoothstep(x, lo, hi);
 const up = new T.Vector3(0, 1, 0);

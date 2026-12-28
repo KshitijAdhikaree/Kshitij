@@ -13,6 +13,7 @@ import { work } from "@/data/work";
 import portrait from "../../public/images/profile/profile1.png";
 
 const published = work.filter((item) => item.status === "published");
+const featuredWebsite = published.find((item) => item.type === "Website");
 const selected = [
   { slug: "patro", description: "I built Patro to make it easier to check Nepali and Gregorian dates in one place, along with festivals." },
   { slug: "tuno", description: "Tuno shows your guitar’s pitch as you play. It works offline, so you can tune wherever you practice." },
@@ -134,8 +135,8 @@ export default function ReferenceAbout() {
             </div>
             <Link href="/applications" aria-label="Browse my software projects">
               <Photo
-                image={published[0].image}
-                alt={`Screenshot of the ${published[0].title} website`}
+                image={featuredWebsite.image}
+                alt={`Screenshot of the ${featuredWebsite.title} website`}
                 className="about-ref-project-image"
               />
             </Link>

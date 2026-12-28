@@ -7,6 +7,7 @@
  * @property {string} type
  * @property {string} description
  * @property {PortfolioImage} image
+ * @property {{image: PortfolioImage, alt: string}} [detailCover]
  * @property {PortfolioImage[]} gallery
  * @property {string[]} tools
  * @property {string} status
@@ -15,6 +16,8 @@
  * @property {string} [role]
  * @property {string} [icon]
  * @property {string | null} [externalUrl]
+ * @property {string} [playUrl]
+ * @property {{image: PortfolioImage, title: string, alt: string}[]} [previews]
  * @property {string} [challenge]
  * @property {string} [process]
  * @property {string} [outcome]

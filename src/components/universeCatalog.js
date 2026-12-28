@@ -41,6 +41,19 @@ for (const [i, name] of names.entries())
       "#ffb163",
     ][i],
     {
+      // Equatorial radii in km, shared with the real-size flight models.
+      radius: {
+        Mercury: 2439.5,
+        Venus: 6052,
+        Earth: 6378,
+        "The Moon": 1737.5,
+        Mars: 3396,
+        Jupiter: 71492,
+        Saturn: 60268,
+        Uranus: 25559,
+        Neptune: 24764,
+        Sun: 695700,
+      }[name],
       file:
         { Earth: "earth_daymap", Venus: "venus_atmosphere", "The Moon": "moon" }[name] ||
         name.toLowerCase(),
@@ -237,6 +250,14 @@ for (const [n, a, d, l, c, f] of [
   ],
 ])
   deep(n, "Star", a, d, l, c, f);
+for (const [surface, stars] of Object.entries({
+  "red-dwarf": ["Proxima Centauri", "Barnard’s Star", "TRAPPIST-1"],
+  "blue-star": ["Sirius", "Vega"],
+  "solar-star": ["Alpha Centauri A", "Polaris"],
+  "red-giant": ["Betelgeuse"],
+})) {
+  for (const name of stars) catalog[name].surface = surface;
+}
 satellite(
   "Proxima Centauri b",
   "Proxima Centauri",
@@ -247,9 +268,11 @@ satellite(
   "This planet completes a year in just over eleven Earth days.",
   "Exoplanet",
 );
-[0.01154, 0.0158, 0.02227, 0.02925, 0.03849, 0.04683, 0.06189].forEach((a, i) =>
+catalog["Proxima Centauri b"].surface = "proxima-b";
+[0.01154, 0.0158, 0.02227, 0.02925, 0.03849, 0.04683, 0.06189].forEach((a, i) => {
+  const letter = "bcdefgh"[i];
   satellite(
-    "TRAPPIST-1 " + "bcdefgh"[i],
+    "TRAPPIST-1 " + letter,
     "TRAPPIST-1",
     a * AU_KM,
     [1.51, 2.42, 4.05, 6.1, 9.21, 12.35, 18.77][i],
@@ -257,8 +280,9 @@ satellite(
     ["#fc926a", "#c37a5e", "#efa869", "#95cbb9", "#96b5e1", "#8bc6da", "#abcafa"][i],
     "Planet " + (i + 1) + " of seven in this tightly packed system. Surface colors are imagined.",
     "Exoplanet",
-  ),
-);
+  );
+  catalog["TRAPPIST-1 " + letter].surface = "trappist-" + letter;
+});
 for (const row of [
   [
     "Orion Nebula",

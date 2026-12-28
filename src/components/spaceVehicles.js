@@ -68,7 +68,7 @@ export function buildVehicle(index) {
     );
     jet.name = "exhaust";
     jet.visible = false;
-    jet.rotation.y = Math.sign(x) * 0.065;
+    jet.rotation.y = x * 0.06;
     jets.push({ jet, r: plumeRadius });
   }
   throat.emissiveIntensity = 0.08;
@@ -89,19 +89,25 @@ export function buildVehicle(index) {
   });
   batch(root, index === 1 ? [] : [white, dark, alloy]);
   let power = 0;
-  root.userData.thrust = (target, dt, time, reduced, distance) => {
+  root.userData.thrust = (target, dt, time, reduced, distance, scale = 1) => {
     power = T.MathUtils.damp(power, target, target > power ? 14 : 20, dt);
     if (power < 0.01) power = 0;
     const phase = reduced ? 0 : time;
     throat.emissiveIntensity = 0.08 + power;
-    spill.intensity = power * (index === 1 ? 0.14 : 0.5);
+    spill.distance = 1.8 * scale;
+    spill.intensity = power * (index === 1 ? 0.14 : 0.5) * scale ** 2;
     for (const { jet, r } of jets) {
       jet.visible = power > 0;
       if (!jet.visible) continue;
       const pulse = reduced ? 1 : 1 + 0.045 * Math.sin(phase * 39 + jet.position.x * 7);
       const width = r * (6 + power);
       const length = (0.55 + r * 3.8) * power * pulse;
-      jet.scale.set(width, width, Math.min(length, distance - 1.8));
+      // Keep the bright nozzle compact while the wake stretches behind it.
+      const reach = Math.max(0.1, distance - 1.8);
+      const trail = reduced ? 0 : 1.05 * Math.min(power, 1);
+      const extent = Math.min(length + trail, reach);
+      jet.scale.set(width, width, extent);
+      jet.material.uniforms.stretch.value = Math.max(1, extent / length);
       jet.material.uniforms.phase.value = phase;
       jet.material.uniforms.power.value = power * pulse * 0.76;
     }

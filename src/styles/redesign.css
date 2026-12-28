@@ -490,6 +490,24 @@ html.dark .visual-ref-shorts-carousel { --reel-border-color:#ffffff26; }
 .code-ref-browser-image { aspect-ratio:auto; }
 .code-ref-browser-image img { display:block; width:100%; height:auto; }
 .code-ref-browser:hover .code-ref-browser-image img { transform:none; }
+.game-preview { position:relative; background:#050912; }
+.gallery-ref-viewer img.game-screenshot {
+  width:min(1728px, 160dvh - 112px); height:auto; aspect-ratio:16/10; object-fit:cover; object-position:8% center;
+}
+.game-preview a { display:block; position:relative; aspect-ratio:16/10; overflow:hidden; }
+.game-preview img,.game-preview:hover img { object-fit:cover; transform:none; }
+.game-preview img[aria-hidden="true"] { opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .game-preview img { transition:opacity .45s ease; }
+}
+.game-preview-controls { display:flex; align-items:center; color:#eef3fa; padding:4px 6px 4px 14px; border-top:1px solid #ffffff20; }
+.game-preview-controls span { margin-right:auto; font:500 clamp(11px,1vw,14px) var(--font-body),sans-serif; }
+.game-preview button {
+  width:42px; height:42px; border-radius:50%; background:none; color:white; font-size:19px; cursor:pointer;
+}
+.game-preview button:nth-of-type(2) { color:#ffbc84; font-size:14px; }
+.game-preview button:hover { background:#ffffff15; }
+.game-preview :focus-visible { outline:2px solid #ffbc84; outline-offset:-4px; }
 .about-ref-work .about-ref-image,
 .about-ref-practice .about-ref-project-image { aspect-ratio:1792 / 878; }
 .about-ref-work .about-ref-image img,

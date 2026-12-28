@@ -65,10 +65,11 @@ export function flightController(view, host) {
     }
   }
   function menu(panel, pressed, held, now) {
-    const buttons = Array.from(panel.querySelectorAll("button:not(:disabled)")).filter(
+    const grid = panel.querySelector(".destinations, .fleet-list");
+    const buttons = Array.from((grid || panel).querySelectorAll("button:not(:disabled)")).filter(
       (b) => b.getClientRects().length,
     );
-    const across = panel.querySelector(".destinations") ? 2 : 1;
+    const across = grid ? 2 : 1;
     const step = held(12) ? -across : held(13) ? across : held(14) ? -1 : held(15) ? 1 : 0;
     if (!step) nextMove = 0;
     if (step && now >= nextMove && buttons.length) {

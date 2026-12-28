@@ -10,6 +10,21 @@ export default function ReferenceDetail({ item }) {
   const [selected, setSelected] = useState(null);
   const close = useCallback(() => setSelected(null), []);
   if (!item) return null;
+  const cover = item.detailCover;
+  const hero = cover?.image ?? item.image;
+  const heroRatio = `${hero.width} / ${hero.height}`;
+  const previewStyle = item.previews ? { objectFit: "cover", objectPosition: "8% center" } : undefined;
+  const gallery = item.gallery.map((image, index) => {
+    const preview = item.previews?.find(entry => entry.image.src === image.src);
+    return {
+      image,
+      caption: preview?.title ?? `Image ${index + 1} of ${item.gallery.length}`,
+      alt: preview?.alt,
+    };
+  });
+  const current = gallery.findIndex(entry => entry.image.src === selected?.src);
+  const canBrowse = item.previews && current >= 0 && gallery.length > 1;
+  const browse = direction => setSelected(gallery[(current + direction + gallery.length) % gallery.length].image);
   const hasStory = item.challenge || item.process || item.outcome;
   const related = work.filter(
     (project) => project.status === "published" && project.slug !== item.slug,
@@ -49,26 +64,29 @@ export default function ReferenceDetail({ item }) {
             </div>
             <button
               className="detail-ref-stage detail-ref-stage-mobile"
-              onClick={() => setSelected(item.image)}
+              onClick={() => setSelected(hero)}
               aria-label={`Open the ${item.title} preview`}
             >
               <span
                 className="detail-ref-preview"
-                style={{
-                  aspectRatio: `${item.image.width} / ${item.image.height}`,
-                }}
+                style={{ aspectRatio: heroRatio }}
               >
                 <Image
-                  src={item.image}
-                  alt=""
+                  src={hero}
+                  alt={cover?.alt ?? ""}
                   fill
                   sizes="100vw"
                 />
               </span>
             </button>
             <p>{item.description}</p>
-            {(item.externalUrl || hasStory) && (
+            {(item.playUrl || item.externalUrl || hasStory) && (
               <div className="detail-ref-actions">
+                {item.playUrl && (
+                  <a className="ui-button" href={item.playUrl} target="_blank" rel="noreferrer">
+                    Launch game ↗
+                  </a>
+                )}
                 {item.externalUrl && (
                   <a className="ui-button" href={item.externalUrl} target="_blank" rel="noreferrer">
                     Visit the website ↗
@@ -84,18 +102,16 @@ export default function ReferenceDetail({ item }) {
           </div>
           <button
             className="detail-ref-stage detail-ref-stage-desktop"
-            onClick={() => setSelected(item.image)}
+            onClick={() => setSelected(hero)}
             aria-label={`Open the ${item.title} preview`}
           >
             <span
               className="detail-ref-preview"
-              style={{
-                aspectRatio: `${item.image.width} / ${item.image.height}`,
-              }}
+              style={{ aspectRatio: heroRatio }}
             >
               <Image
-                src={item.image}
-                alt=""
+                src={hero}
+                alt={cover?.alt ?? ""}
                 fill
                 priority
                 sizes="(max-width:767px) 100vw, 50vw"
@@ -130,25 +146,26 @@ export default function ReferenceDetail({ item }) {
             <h2>A closer look</h2>
           </div>
           <div className="detail-ref-gallery">
-            {item.gallery.map((image, index) => (
+            {gallery.map(({image, caption, alt}, index) => (
               <figure key={index}>
                 <button
                   onClick={() => setSelected(image)}
-                  aria-label={`Open gallery image ${index + 1} of ${item.gallery.length}`}
+                  aria-label={item.previews ? `Open ${caption}` : `Open gallery image ${index + 1} of ${gallery.length}`}
                 >
                   <span
                     className="detail-ref-gallery-image"
-                    style={{ aspectRatio: `${image.width} / ${image.height}` }}
+                    style={{ aspectRatio: item.previews ? "16 / 10" : `${image.width} / ${image.height}` }}
                   >
                     <Image
                       src={image}
-                      alt=""
+                      alt={alt ?? ""}
+                      style={previewStyle}
                       fill
                       sizes="(max-width:767px) 100vw, 50vw"
                     />
                   </span>
                 </button>
-                {item.gallery.length > 1 && <figcaption>Image {index + 1} of {item.gallery.length}</figcaption>}
+                {gallery.length > 1 && <figcaption>{caption}</figcaption>}
               </figure>
             ))}
           </div>
@@ -210,6 +227,10 @@ export default function ReferenceDetail({ item }) {
       {selected && (
         <PhotoViewer
           image={selected}
+          alt={current >= 0 ? gallery[current].alt : cover?.alt}
+          gamePreview={!!item.previews && current >= 0}
+          onPrevious={canBrowse ? () => browse(-1) : undefined}
+          onNext={canBrowse ? () => browse(1) : undefined}
           title={`${item.title} preview`}
           onClose={close}
           unoptimized

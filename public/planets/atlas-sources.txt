@@ -7,6 +7,9 @@ https://creativecommons.org/licenses/by-sa/4.0/
 The selection includes stars brighter than apparent magnitude 5.7 or nearer than 12 pc, excluding the Sun and objects at or beyond 10,000 pc. Coordinates are rounded to 0.001 light-years. Each row holds equatorial Cartesian X, Y, Z in light-years, visual magnitude and color index.
 
 Reference material for named destinations
+The two belts and the proposed Oort Cloud are sampled illustrations, not individual object catalogs. Nearby fragments are enlarged for visibility around travel waypoints.
+https://science.nasa.gov/solar-system/kuiper-belt/facts/
+https://science.nasa.gov/solar-system/oort-cloud/facts/
 https://science.nasa.gov/solar-system/solar-system-facts/
 https://science.nasa.gov/solar-system/moons/facts/
 https://science.nasa.gov/solar-system/dwarf-planets/
@@ -17,4 +20,8 @@ https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-mes
 https://science.nasa.gov/universe/galaxies/large-scale-structures/
 https://fire.biol.wwu.edu/alles/Cosmic_Evolution.pdf
 
-This is an educational simulation. Locations are approximate, with simplified mean circular orbits, arbitrary initial phases and an accelerated clock. Solar System distances and orbital periods are separate from the compressed display. View the original planet texture credits in CREDITS.txt. Additional surfaces, particle effects, galactic structure, the cosmic web and region waypoints are artistic interpretations. The outer limit represents an approximate comoving radius, not a measured location or a simulated expansion history.
+Planetary positions use NASA/JPL Solar System Dynamics, Approximate Positions of the Planets, Table 1 (1800–2050).
+https://ssd.jpl.nasa.gov/planets/approx_pos.html
+The simulation uses UTC as an approximation to ephemeris time. Earth is represented by the Earth–Moon barycenter. Other orbiting objects use simplified paths and phases. Positions are approximate and intended for exploration.
+
+The map uses linear distance spacing. Small markers remain visible at long distances. Close-ups without measured sizes are illustrative. See CREDITS.txt for texture credits. Additional surfaces, particle effects, galactic structure, the cosmic web and region waypoints are artistic interpretations. The outer limit represents an approximate comoving radius.

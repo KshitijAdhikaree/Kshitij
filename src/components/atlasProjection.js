@@ -1,14 +1,16 @@
-import { entries, AU, LY, horizon, names } from "./universeCatalog";
+import { entries, AU, LY, horizon, names, kmPerUnit } from "./universeCatalog";
 import { systems } from "./orbits";
+import { elements, planetPath } from "./planetOrbits";
+import { population, regions } from "./solarRegions";
 
 export const levels = [
-  ["Solar System", 35 * AU, 7],
-  ["Outer reaches", 100000 * AU, names.indexOf("Oort Cloud")],
-  ["Nearby stars", 46 * LY, names.indexOf("Sirius")],
-  ["Milky Way", 95000 * LY, names.indexOf("Sagittarius A*")],
-  ["Local Group", 4e6 * LY, names.indexOf("Andromeda")],
-  ["Superclusters", 900e6 * LY, names.indexOf("Virgo Cluster")],
-  ["Observable universe", horizon, names.indexOf("Observable horizon")],
+  ["Solar System", 35 * AU],
+  ["Outer reaches", 100000 * AU],
+  ["Nearby stars", 46 * LY],
+  ["Milky Way", 95000 * LY],
+  ["Local Group", 4e6 * LY],
+  ["Superclusters", 900e6 * LY],
+  ["Observable universe", horizon],
 ];
 export function levelFor(span) {
   const i = levels.findIndex(([, r], i) => span <= Math.sqrt(r * (levels[i + 1]?.[1] || Infinity)));
@@ -16,37 +18,36 @@ export function levelFor(span) {
 }
 export function projection(data, state, w, h) {
   const { span, yaw, tilt, pan, focus } = state;
-  const center = focus === -1 ? data.position : data.bodies[focus];
+  const center = state.center ?? (focus === -1 ? data.position : data.bodies[focus]);
+  const progress = Math.min(1, Math.max(0, Math.log(span / (35 * AU)) / Math.log(100000 / 35)));
   const small = w < 740;
-  const radius = Math.max(40, Math.min(w * (small ? 0.428 : 0.35), h * (small ? 0.32 : 0.41)));
-  const cx = w * (small ? 0.5 : 0.54) + pan[0],
-    cy = h * (small ? 0.47 : 0.472) + pan[1];
+  const top = h > 560 ? 160 : 94;
+  const bottom = state.dockTop ?? h;
+  const mid = state.dockTop ? (top + bottom) / 2 : h * (small ? 0.47 : 0.472);
+  const radius = Math.max(
+    40,
+    Math.min(w * (small ? 0.428 : 0.35), h * (small ? 0.32 : 0.41), bottom - mid - 15),
+  );
+  const origin = [w * (small ? 0.5 : 0.54), mid];
+  const cx = origin[0] + pan[0],
+    cy = origin[1] + pan[1];
   const layer = levelFor(span);
   const overview = focus === 10 && span >= 18 * AU && span <= 40 * AU;
   const c = Math.cos(yaw),
     s = Math.sin(yaw),
     u = Math.sin(tilt),
     v = Math.cos(tilt);
+  // Rotate the physical coordinates, then use one scale for every distance.
+  // Subtract first to retain local precision around distant destinations.
+  const unit = radius / span;
   function project([x, y, z]) {
     x -= center[0];
     y -= center[1];
     z -= center[2];
-    const r = Math.hypot(x, y, z);
-    const f = r ? (radius * (r / span) ** (focus === 10 && span < 100 * AU ? 0.29 : 0.39)) / r : 0;
-    return [cx + (x * c - z * s) * f, cy + ((x * s + z * c) * u - y * v) * f];
+    return [cx + (x * c - z * s) * unit, cy + ((x * s + z * c) * u - y * v) * unit];
   }
   const points = data.bodies.map(project);
-  // A minimum screen separation keeps the Moon independently selectable.
-  if (overview) {
-    const earth = points[7],
-      moon = points[3];
-    const angle = Math.atan2(moon[1] - earth[1], moon[0] - earth[0]);
-    points[3] = earth.map(
-      (v, j) => v + (small ? 28 : 49) * (j ? Math.sin(angle) : Math.cos(angle)),
-    );
-  }
   const ship = project(data.position);
-  if (overview && data.ranges[3] < 180000) ship.splice(0, 2, ...points[3]);
   const heading = project(
     data.position.map(
       (x, i) => x + (data.velocity[i] / (Math.hypot(...data.velocity) || 1)) * span * 0.00001,
@@ -76,7 +77,7 @@ export function projection(data, state, w, h) {
     const [x, y] = points[i];
     const selected = i === state.selected;
     const priority = selected || i === state.destination;
-    if (!priority && span >= 18 * AU && span <= 40 * AU && focus === 10 && i >= 11) continue;
+    if (!priority && overview && i >= 11) continue;
     if (
       !priority &&
       i !== focus &&
@@ -98,12 +99,27 @@ export function projection(data, state, w, h) {
       continue;
     if (!priority && layer > 0 && i !== focus && Math.hypot(x - cx, y - cy) < radius * 0.105)
       continue;
-    const diameter =
-      ([28, 30, 15, 8, 22, 11, 17, 19, 23, 22, 42][i] ||
-        { Galaxy: 30, Nebula: 25, Star: 17, "Black hole": 23 }[type] ||
-        13) * (small ? 0.68 : 1);
+    // A pickable point is the only size floor. Resolved bodies grow in
+    // physical proportion, independently of whether the user selected them.
+    const marker = (type === "Planet" || type === "Moon" ? 6 : 8) * (small ? 0.8 : 1);
+    const physical = (2 * (entries[i].radius || 0) * unit) / kmPerUnit;
+    // Illustrative objects use a fixed catalog scale, independent of how the
+    // camera reached this region or which object was last selected.
+    const extent = entries[i].center ? Math.hypot(...entries[i].center) : systems[name][1];
+    const depth =
+      !physical && selected && extent > 0 ? Math.max(0, Math.log(extent / (10 * span))) : 0;
+    const detail = physical || Math.min(marker * Math.exp(depth * 0.58), radius * 1.2, 320);
+    const diameter = Math.max(marker, detail);
+    const model = diameter > marker && !["Region", "Illustration"].includes(type);
     used.push([x, y]);
-    items.push({ i, x, y, diameter: layer > 0 && i === 10 ? 13 : diameter, name });
+    items.push({
+      i,
+      x,
+      y,
+      diameter,
+      model,
+      name,
+    });
   }
   const boxes = items.map(({ x, y, diameter: d }) => [x, y, d / 2 + 2, d / 2 + 2]);
   for (const item of items) {
@@ -127,7 +143,7 @@ export function projection(data, state, w, h) {
         l < width ||
         l > w - width ||
         t < 10 ||
-        t > h - 10 ||
+        t > bottom - 10 ||
         boxes.some(([px, py, r, s]) => Math.abs(px - l) < width + r && Math.abs(py - t) < 8 + s)
       )
         continue;
@@ -136,7 +152,21 @@ export function projection(data, state, w, h) {
       break;
     }
   }
-  return { ship, heading, items, points, project, radius, layer, route, w, h, small };
+  return {
+    ship,
+    heading,
+    items,
+    points,
+    project,
+    radius,
+    origin,
+    layer,
+    route,
+    w,
+    h,
+    small,
+    progress,
+  };
 }
 
 function random(seed) {
@@ -145,7 +175,7 @@ function random(seed) {
     return seed / 4294967296;
   };
 }
-export function paint(canvas, frame, state, data, stars) {
+export function paint(canvas, frame, state, data, stars, planets = false) {
   const { project, radius, layer, w, h, points } = frame;
   const ratio = Math.min(window.devicePixelRatio, 2);
   const ctx = canvas.getContext("2d");
@@ -183,7 +213,7 @@ export function paint(canvas, frame, state, data, stars) {
     for (const [i, { name, parent, type }] of entries.entries()) {
       const r = systems[name][1];
       const origin = data.bodies[names.indexOf(parent || "Sun")];
-      const center = state.focus < 0 ? data.position : data.bodies[state.focus];
+      const center = state.center ?? (state.focus < 0 ? data.position : data.bodies[state.focus]);
       if (
         !r ||
         r > state.span * 7 ||
@@ -192,43 +222,65 @@ export function paint(canvas, frame, state, data, stars) {
         (i >= 11 && parent === "Sun" && state.selected !== i)
       )
         continue;
-      if (Math.hypot(...origin.map((x, j) => x - center[j])) > state.span * 4 + r) continue;
+      if (Math.hypot(...origin.map((x, j) => x - center[j])) > state.span * 4 + r * 1.25) continue;
       ctx.beginPath();
-      for (let j = 0; j <= 180; j++) {
-        const a = (j * Math.PI) / 90;
-        const p = project([origin[0] + Math.sin(a) * r, origin[1], origin[2] + Math.cos(a) * r]);
-        ctx.lineTo(...p);
-      }
-      ctx.strokeStyle = i === state.selected ? "#ffbc8588" : "#90b6de42";
+      if (elements[name]) {
+        for (const [x, y, z] of planetPath(name, data.time)) {
+          ctx.lineTo(...project([origin[0] + x, origin[1] + y, origin[2] + z]));
+        }
+        ctx.closePath();
+      } else
+        for (let j = 0; j <= 180; j++) {
+          const a = (j * Math.PI) / 90;
+          const p = project([origin[0] + Math.sin(a) * r, origin[1], origin[2] + Math.cos(a) * r]);
+          ctx.lineTo(...p);
+        }
+      ctx.strokeStyle = "#90b6de42";
       ctx.lineWidth = 0.9;
       ctx.stroke();
     }
-    for (const [distance, width] of [
-      [2.7, 0.9],
-      [42, 16],
-      [50000, 88000],
-    ]) {
-      if (distance * AU > state.span * 5 || distance * AU < state.span * 0.005) continue;
-      for (let i = 0; i < 1900; i++) {
-        const r = (distance + (rand() - 0.5) * width) * AU,
-          a = rand() * 6.283;
-        const p = project([
-          r * Math.cos(a),
-          r * (rand() - 0.5) * (distance > 100 ? 1.8 : 0.1),
-          r * Math.sin(a),
-        ]);
-        dot(...p, rand() + 0.35, "#c2d5e947");
+    for (const [name, { outer, tint }] of Object.entries(regions)) {
+      const relative = (outer * AU) / state.span;
+      if (relative > 5 || relative < 0.005) continue;
+      const fade = Math.min(1, (5 - relative) / 3, (relative - 0.005) / 0.2);
+      ctx.fillStyle = tint;
+      for (const [x, y, z, brightness] of population(name)) {
+        const [u, v] = project([x * AU, y * AU, z * AU]);
+        if (u < 0 || v < 0 || u > w || v > h) continue;
+        ctx.globalAlpha = fade * (0.21 + brightness * 0.53);
+        const size = 0.65 + brightness * 1.15;
+        ctx.fillRect(u, v, size, size);
       }
+      ctx.globalAlpha = 1;
     }
-    if (layer === 0) halo(...points[10], radius * 0.62, "#e69e4724");
+    if (frame.progress < 1) {
+      ctx.globalAlpha = 1 - frame.progress;
+      halo(...points[10], radius * 0.62, "#e69e4724");
+      ctx.globalAlpha = 1;
+    }
   }
-  if (layer >= 2 && layer <= 3)
+  // Fade the illustrations at the edges of their scale ranges.
+  function blend(first, last) {
+    const low = levels[first][1];
+    const high = levels[last][1];
+    const t =
+      state.span < low
+        ? Math.log(state.span / low) / Math.log(levels[first - 1][1] / low)
+        : state.span > high && last < levels.length - 1
+          ? Math.log(state.span / high) / Math.log(levels[last + 1][1] / high)
+          : 0;
+    const fade = Math.min(1, Math.max(0, (t - 0.25) * 2));
+    return 1 - fade * fade * (3 - 2 * fade);
+  }
+  ctx.globalAlpha = blend(2, 3);
+  if (ctx.globalAlpha && stars.length)
     for (const [x, y, z, m, b] of stars) {
       const p = project([(0.9175 * y + 0.3978 * z) * LY, (0.9175 * z - 0.3978 * y) * LY, x * LY]);
       if (Math.hypot(p[0] - points[10][0], p[1] - points[10][1]) > 8)
         dot(...p, Math.max(0.6, 1.9 - m * 0.16), b > 0.8 ? "#ffdab381" : "#b1d2ff99");
     }
-  if (layer === 3 || layer === 4) {
+  ctx.globalAlpha = blend(3, 4);
+  if (ctx.globalAlpha) {
     const center = data.bodies[names.indexOf("Sagittarius A*")],
       angle = Math.atan2(-center[2], -center[0]);
     const xx = [Math.cos(angle), 0, Math.sin(angle)],
@@ -247,16 +299,21 @@ export function paint(canvas, frame, state, data, stars) {
     }
     halo(...project(center), radius * 0.23, "#ffa98555");
   }
-  if (layer >= 5) {
+  // Anchor the cosmic web to each region, not the changing viewport radius.
+  for (const index of [5, 6]) {
+    ctx.globalAlpha = blend(index, index);
+    if (!ctx.globalAlpha) continue;
+    const span = levels[index][1];
+    const rand = random(41 + index);
     const nodes = Array.from({ length: 170 }, () =>
       Array.from({ length: 3 }, () => rand() * 2 - 1),
     ).filter((p) => Math.hypot(...p) < 1);
     for (const [i, p] of nodes.entries()) {
-      const a = project(p.map((v) => v * state.span));
+      const a = project(p.map((v) => v * span));
       halo(...a, 22, "#80b4ff27");
       for (const q of nodes.slice(i + 1)) {
         if (Math.hypot(...p.map((v, j) => v - q[j])) > 0.43) continue;
-        const b = project(q.map((v) => v * state.span));
+        const b = project(q.map((v) => v * span));
         line(a, b, "#a0b9ff13");
         for (let j = 0; j < 40; j++) {
           const f = rand(),
@@ -270,5 +327,19 @@ export function paint(canvas, frame, state, data, stars) {
         }
       }
     }
+  }
+  ctx.globalAlpha = 1;
+  if (planets) {
+    // Keep the stars and orbit lines behind the WebGL planet surfaces.
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "#000";
+    for (const { model, x, y, diameter } of frame.items) {
+      if (!model) continue;
+      ctx.beginPath();
+      ctx.arc(x, y, diameter / 2, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 }

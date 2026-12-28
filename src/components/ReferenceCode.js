@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
@@ -24,7 +24,50 @@ const projectDescriptions = {
   teamup: "Put together teams for a pickup game, draw names at random, or balance the sides. You can save and share lineups, and the app works offline.",
 };
 
+function GameplayPreview({ item }) {
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const count = item.previews.length;
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setInterval(() => setIndex(i => (i + 1) % count), 4000);
+    return () => clearInterval(timer);
+  }, [playing, count]);
+  function step(direction) {
+    setPlaying(false);
+    setIndex(i => (i + direction + count) % count);
+  }
+  function preview() {
+    if (window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches)
+      setPlaying(true);
+  }
+  return (
+    <div className="code-ref-browser game-preview" role="group" aria-label="Game screenshots" onMouseEnter={preview}
+      onMouseLeave={() => setPlaying(false)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setPlaying(false);
+      }}>
+      <a href={item.playUrl} target="_blank" rel="noreferrer"
+        aria-label={`Launch ${item.title} in a new tab`}>
+        {item.previews.map(({ image, alt }, i) => (
+          <Image key={image.src} src={image} alt={alt} fill aria-hidden={i !== index}
+            style={{ objectPosition: image.width / image.height > 2 ? "center" : "8% center" }}
+            sizes="(max-width: 767px) 100vw, 60vw" />
+        ))}
+      </a>
+      <div className="game-preview-controls">
+        <span aria-live={playing ? "off" : "polite"}>{index + 1} / {count} · {item.previews[index].title}</span>
+        <button type="button" aria-label="Previous screenshot" onClick={() => step(-1)}>←</button>
+        <button type="button" aria-label={playing ? "Pause preview" : "Play preview"}
+          onClick={() => setPlaying(!playing)}>{playing ? "Ⅱ" : "▶"}</button>
+        <button type="button" aria-label="Next screenshot" onClick={() => step(1)}>→</button>
+      </div>
+    </div>
+  );
+}
+
 function BrowserFrame({ item }) {
+  if (item.previews?.length) return <GameplayPreview item={item} />;
   return (
     <Link href={`/work/${item.slug}`} className="code-ref-browser" aria-label={`View the ${item.title} project`}>
       <div className="code-ref-browser-bar">
@@ -56,7 +99,12 @@ function Project({ item, featured, reverse }) {
           </dl>
         )}
         <div className="code-ref-actions">
-          <Link className="ui-button" href={`/work/${item.slug}`}>About {item.title} →</Link>
+          {item.playUrl && (
+            <a className="ui-button" href={item.playUrl} target="_blank" rel="noreferrer">Launch game ↗</a>
+          )}
+          <Link className={item.playUrl ? "home-ref-link" : "ui-button"} href={`/work/${item.slug}`}>
+            {item.playUrl ? "Behind the project" : `About ${item.title}`} →
+          </Link>
           {item.externalUrl && (
             <a
               className="home-ref-link"

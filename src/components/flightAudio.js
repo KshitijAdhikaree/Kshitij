@@ -1,6 +1,6 @@
 // Generate the soundscape locally, starting only during a user gesture.
 export function flightAudio(view) {
-  let ctx, master, wind, breath, motor, engine, pad, bass, rumble, swell, pan;
+  let ctx, master, wind, breath, motor, engine, pad, bass, rumble, swell, pan, buffer;
   const gain = (output) => {
     const node = ctx.createGain();
     node.gain.value = 0;
@@ -15,8 +15,8 @@ export function flightAudio(view) {
     tone.start();
     return tone;
   }
-  function start() {
-    if (!view.settings.volume || !window.AudioContext) return;
+  function start(volume = view.settings.volume) {
+    if (!volume || !window.AudioContext) return;
     if (ctx) {
       if (ctx.state === "suspended") ctx.resume().catch(() => {});
       return;
@@ -33,7 +33,7 @@ export function flightAudio(view) {
       oscillator(0.025 + i * 0.011, swell);
       oscillator(pitch, voice);
     }
-    const buffer = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+    buffer = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
     const samples = buffer.getChannelData(0);
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
     function noise(frequency) {
@@ -89,6 +89,38 @@ export function flightAudio(view) {
       42 + ride * 7 + thrust * 22 + warp * 150 + entry * (48 + Math.sin(ctx.currentTime * 19) * 9),
     );
   }
+  function launch(seconds, volume) {
+    if (!volume || !window.AudioContext) return;
+    start(volume);
+    const now = ctx.currentTime;
+    const peak = now + seconds / 2;
+    const end = now + seconds;
+    // A soft engine fundamental under a rising band of filtered air.
+    const output = gain(ctx.destination);
+    const air = ctx.createBufferSource();
+    air.buffer = buffer;
+    air.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.Q.value = 0.65;
+    filter.frequency.setValueAtTime(160, now);
+    filter.frequency.exponentialRampToValueAtTime(1300, peak);
+    filter.frequency.exponentialRampToValueAtTime(260, end);
+    air.connect(filter).connect(output);
+    const hum = gain(output);
+    hum.gain.value = 0.32;
+    const tone = oscillator(55, hum);
+    tone.frequency.exponentialRampToValueAtTime(116, peak);
+    tone.frequency.exponentialRampToValueAtTime(72, end);
+    const envelope = Float32Array.from({ length: 65 }, (_, i) =>
+      (volume / 500) * Math.sin((Math.PI * i) / 64) ** 2,
+    );
+    output.gain.setValueCurveAtTime(envelope, now, seconds);
+    air.start(now);
+    air.stop(end);
+    tone.stop(end);
+    air.onended = () => output.disconnect();
+  }
   function click() {
     if (!ctx || !view.settings.clicks) return;
     const envelope = gain(master);
@@ -107,6 +139,7 @@ export function flightAudio(view) {
   document.addEventListener("visibilitychange", visibility);
   return {
     start,
+    launch,
     mix,
     click,
     dispose() {

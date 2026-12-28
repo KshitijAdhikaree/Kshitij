@@ -1,11 +1,12 @@
 import Image from "next/image";
 import { Dialog } from "@/components/PortfolioUI";
 
-export default function PhotoViewer({ image, title, alt = title, caption, onClose, onPrevious, onNext, unoptimized = false }) {
+export default function PhotoViewer({ image, title, alt = title, caption, onClose, onPrevious, onNext, unoptimized = false, gamePreview = false }) {
   return (
     <Dialog title={title} onClose={onClose} hideHeader>
       <div className="gallery-ref-viewer">
         <Image
+          className={gamePreview ? "game-screenshot" : undefined}
           src={image}
           alt={alt}
           width={image.width}

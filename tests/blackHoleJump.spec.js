@@ -14,6 +14,65 @@ const {
 const { entries, horizon, catalog } = require("../src/components/universeCatalog");
 const { coordinate } = require("../src/components/deepSpace");
 const { systems } = require("../src/components/orbits");
+test("black hole stays visible at High and Ultra from different inclinations", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (/Shader Error|WebGLProgram|INVALID_OPERATION/.test(m.text())) errors.push(m.text());
+  });
+  await page.setViewportSize({ width: 800, height: 520 });
+  await page.addInitScript((origin) => {
+    const [quality, angle] = location.hash.slice(1).split(",");
+    const pitch = Number(angle);
+    localStorage.setItem("orbit.settings.v1", JSON.stringify({ resume: true, quality }));
+    localStorage.setItem(
+      "orbit.trip.v1",
+      JSON.stringify({
+        ride: 0,
+        finish: 0,
+        origin,
+        position: [0, -15 * Math.sin(pitch), 15 * Math.cos(pitch)],
+        pitch,
+        yaw: 0,
+        distance: 6,
+        first: true,
+        time: 0,
+      }),
+    );
+  }, catalog["Gaia BH1"].center);
+  for (const [quality, angle] of [
+    ["High", 0],
+    ["Ultra", 0],
+    ["Ultra", 0.5],
+  ]) {
+    await page.goto(
+      new URL(
+        "/astronaut-404?view=" + quality + angle + "#" + quality + "," + angle,
+        test.info().project.use.baseURL || "http://localhost:3100",
+      ).href,
+    );
+    await page.getByRole("button", { name: "Skip to flight" }).click({ timeout: 30000 });
+    await expect(page.locator(".flight-loader")).toHaveCount(0, { timeout: 10000 });
+    const shot = await page.screenshot({ path: test.info().outputPath(quality + angle + ".png") });
+    const pixels = await page.evaluate(
+      async (data) => {
+        const image = await createImageBitmap(await (await fetch(data)).blob());
+        const ctx = new OffscreenCanvas(800, 520).getContext("2d");
+        ctx.drawImage(image, 0, 0, 800, 520);
+        image.close();
+        const line = ctx.getImageData(0, 260, 800, 1).data;
+        let glowing = 0;
+        for (let i = 0; i < line.length; i += 4)
+          if (line[i] > 110 && line[i] > line[i + 2] + 30) glowing++;
+        return { glowing, shadow: line[400 * 4] };
+      },
+      "data:image/png;base64," + shot.toString("base64"),
+    );
+    expect(pixels.shadow).toBeLessThan(30);
+    expect(pixels.glowing).toBeGreaterThan(60);
+  }
+  expect(errors).toEqual([]);
+});
 const worlds = entries.map(({ name }) => ({
   name,
   scale: new T.Vector3().setScalar(systems[name][0]),
@@ -146,9 +205,9 @@ for (const [hole, ride, first] of [
     await expect(arrival.locator("strong")).toHaveText(hole);
     await expect(arrival).toContainText("from Earth");
     await expect(page.locator("aside")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: hole })).toBeVisible({ timeout: 32000 });
-    await expect(arrival).toBeHidden();
-    await expect(page.locator("aside")).toContainText("Safe observation");
+    await expect(arrival).toBeHidden({ timeout: 32000 });
+    await expect(button("Show object details")).toHaveCount(0);
+    await expect(page.locator("aside")).toHaveCount(0);
     // Reduced motion can finish capture in less than one Playwright polling interval.
     await root.evaluate((node) => {
       window.jumpStages = [];
@@ -159,6 +218,19 @@ for (const [hole, ride, first] of [
       observer.observe(node, { attributeFilter: ["data-jump"] });
     });
     await page.keyboard.down("w");
+    const shutter = button("Take photo");
+    const preview = page.getByRole("dialog", { name: "Photo preview" });
+    if (!first) {
+      await page.waitForFunction(() => window.jumpStages.includes("capture"), null, {
+        timeout: 51000,
+      });
+      await shutter.click({ timeout: 6000 });
+      await expect(preview.getByRole("img", { name: hole + " from space" })).toBeVisible({
+        timeout: 15000,
+      });
+      await expect(root).toHaveAttribute("data-jump", "capture");
+      await button("Retake").click();
+    }
     await page.waitForFunction(() => window.jumpStages.includes("reveal"), null, {
       timeout: 51000,
     });
@@ -180,14 +252,23 @@ for (const [hole, ride, first] of [
     );
     await expect(title).toBeVisible();
     expect(await title.evaluate((node) => node.scrollWidth <= window.innerWidth)).toBe(true);
+    await expect(shutter).toBeVisible();
     if (!first) {
+      const destination = await title.locator("strong").textContent();
+      await shutter.click();
+      await expect(preview.getByRole("img", { name: destination + " from space" })).toBeVisible({
+        timeout: 15000,
+      });
+      await expect(root).toHaveAttribute("data-jump", "reveal");
+      await button("Retake").click();
       await page.keyboard.down("a");
       await page.keyboard.up("a");
     }
     await expect(root).not.toHaveAttribute("data-jump", /.+/, { timeout: 13000 });
     await page.keyboard.up("w");
     await expect(title).toBeHidden();
-    await expect(button(first ? "FPP" : "TPP")).toBeVisible();
+    await expect(shutter).toBeVisible();
+    await expect(button(first ? "Switch to chase view" : "Switch to pilot view")).toBeVisible();
     const after = await page.evaluate(() => JSON.parse(localStorage.getItem("orbit.trip.v1")));
     expect(after.scenery.rotation).toHaveLength(4);
     expect(after.ride).toBe(ride);
